@@ -19,6 +19,14 @@ class BannerTest < ActionDispatch::IntegrationTest
     assert_equal [ [ "/trail/support_session", "delete", "End" ] ], css_select("form").map { |form| [ form["action"], form.at_css("input[name=_method]")&.[]("value"), form.at_css("button").text.strip ] }
   end
 
+  test "with no support session open, no banner is shown" do
+    sign_in "ana"
+
+    get "/page"
+
+    assert_empty css_select("[role=alert]")
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
