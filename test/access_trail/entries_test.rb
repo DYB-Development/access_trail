@@ -29,6 +29,13 @@ class EntriesTest < ActiveSupport::TestCase
     assert_equal [ "Exported" ], AccessTrail.entries(entry_type: "Exported").map(&:entry_type)
   end
 
+  test "entries can be narrowed to those recorded on or after a date" do
+    travel_to(Time.utc(2026, 11, 28, 23, 59)) { record(entry_type: "The day before") }
+    travel_to(Time.utc(2026, 11, 29, 0, 0)) { record(entry_type: "On the day") }
+
+    assert_equal [ "On the day" ], AccessTrail.entries(from: "2026-11-29").map(&:entry_type)
+  end
+
   private
 
   def record(person: "bo", account: "acme", entry_type: "Viewed")
