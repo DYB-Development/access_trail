@@ -118,6 +118,14 @@ class TrailPageTest < ActionDispatch::IntegrationTest
     assert_equal [ [ "", "" ], [ "Exported", "Exported" ], [ "Viewed", "Viewed" ] ], options_of("entry_type")
   end
 
+  test "the date range filter is a from date and a to date" do
+    sign_in "ana"
+
+    get "/trail"
+
+    assert_equal [ "from", "to" ], css_select("input[type=date]").map { |input| input["name"] }
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
