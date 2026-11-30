@@ -9,6 +9,8 @@ module AccessTrail
 
   FILTERS = %i[person account entry_type from to].freeze
 
+  PRUNE_TASK = "access_trail:prune".freeze
+
   mattr_accessor(*SETTINGS)
   mattr_accessor :export_address
   mattr_accessor :starter
@@ -42,7 +44,8 @@ module AccessTrail
   end
 
   def self.prune
-    ActiveRecord::Relation.instance_method(:delete_all).bind_call(Entry.where(created_at: ...retention.ago))
+    removed = ActiveRecord::Relation.instance_method(:delete_all).bind_call(Entry.where(created_at: ...retention.ago))
+    Entry.create!(person_gid: PRUNE_TASK, account_gid: PRUNE_TASK, entry_type: "Pruned", detail: "Removed #{removed} #{"entry".pluralize(removed)} older than #{retention.inspect}")
   end
 
   def self.filters(given)

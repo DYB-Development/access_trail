@@ -28,6 +28,14 @@ class PruneTest < ActiveSupport::TestCase
     AccessTrail.retention = 1.year
   end
 
+  test "pruning writes an entry saying how many entries it removed" do
+    travel_to(13.months.ago) { 2.times { record("Old") } }
+
+    AccessTrail.prune
+
+    assert_equal "Removed 2 entries older than 1 year", AccessTrail::Entry.where(entry_type: "Pruned").pick(:detail)
+  end
+
   private
 
   def record(entry_type) = AccessTrail.record(person: Person.new("ana"), account: Account.new("acme"), entry_type: entry_type)
