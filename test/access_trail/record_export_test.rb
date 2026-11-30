@@ -18,4 +18,10 @@ class RecordExportTest < ActiveSupport::TestCase
 
     assert_equal "No filters", AccessTrail::Entry.pick(:detail)
   end
+
+  test "an export's entry keeps the network address it came from" do
+    AccessTrail.record_export(person: Person.new("ana"), account: Account.new("acme"), filters: {}, address: "203.0.113.9")
+
+    assert_equal "203.0.113.9", AccessTrail::Entry.pick(:address)
+  end
 end

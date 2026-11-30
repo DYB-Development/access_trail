@@ -15,9 +15,9 @@ module AccessTrail
     Entry.create!(person_gid: person.to_global_id.to_s, acted_as_gid: acted_as&.to_global_id&.to_s, account_gid: account.to_global_id.to_s, entry_type: entry_type, record_type: record_type, record_code: record_code, record_label: record_label, detail: detail, address: address)
   end
 
-  def self.record_export(person:, account:, filters:)
+  def self.record_export(person:, account:, filters:, address: nil)
     used = filters(filters).map { |filter, value| "#{filter} #{value}" }
-    record(person: person, account: account, entry_type: "Exported", detail: used.any? ? "Filters: #{used.join(", ")}" : "No filters")
+    record(person: person, account: account, entry_type: "Exported", address: address, detail: used.any? ? "Filters: #{used.join(", ")}" : "No filters")
   end
 
   def self.filters(given)
