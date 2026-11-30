@@ -4,6 +4,8 @@ module AccessTrail
       def update_all(...) = raise(ActiveRecord::ReadOnlyRecord, "#{klass} rows cannot be changed")
 
       def delete_all = raise(ActiveRecord::ReadOnlyRecord, "#{klass} rows cannot be removed")
+
+      def upsert_all(...) = raise(ActiveRecord::ReadOnlyRecord, "#{klass} rows cannot be changed")
     end
 
     relation_delegate_class(ActiveRecord::Relation).include(Unchangeable)

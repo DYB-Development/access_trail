@@ -25,6 +25,12 @@ class EntryTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::ReadOnlyRecord) { AccessTrail::Entry.where(entry_type: "Viewed").delete_all }
   end
 
+  test "an entry cannot be overwritten with upsert_all" do
+    entry = AccessTrail.record(person: Person.new("ana"), account: Account.new("acme"), entry_type: "Viewed")
+
+    assert_raises(ActiveRecord::ReadOnlyRecord) { AccessTrail::Entry.upsert_all([ { id: entry.id, person_gid: entry.person_gid, account_gid: entry.account_gid, entry_type: "Changed", created_at: entry.created_at } ]) }
+  end
+
   test "an entry names who acted through the host's name setting" do
     entry = AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Viewed")
 
