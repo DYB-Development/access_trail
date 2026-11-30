@@ -89,6 +89,14 @@ class TrailPageTest < ActionDispatch::IntegrationTest
     assert_equal [ [ "", "" ], [ "Bo", "gid://dummy/Person/bo" ], [ "Cy", "gid://dummy/Person/cy" ] ], options_of("person")
   end
 
+  test "the filter form sends the trail page its filters as query parameters" do
+    sign_in "ana"
+
+    get "/trail"
+
+    assert_equal [ [ "get", "/trail/" ] ], css_select("form.ks-form").map { |form| [ form["method"], form["action"] ] }
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
