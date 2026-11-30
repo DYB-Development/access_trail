@@ -14,8 +14,12 @@ module AccessTrail
     Entry.create!(person_gid: person.to_global_id.to_s, acted_as_gid: acted_as&.to_global_id&.to_s, account_gid: account.to_global_id.to_s, entry_type: entry_type, record_type: record_type, record_code: record_code, record_label: record_label, detail: detail, address: address)
   end
 
+  def self.filters(given)
+    FILTERS.index_with { |filter| given[filter].presence }.compact
+  end
+
   def self.entries(given = {})
-    filters = FILTERS.index_with { |filter| given[filter].presence }
+    filters = filters(given)
     entries = Entry.order(created_at: :desc, id: :desc)
     entries = entries.where(person_gid: filters[:person]) if filters[:person]
     entries = entries.where(account_gid: filters[:account]) if filters[:account]
