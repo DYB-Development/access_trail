@@ -56,6 +56,14 @@ class SwitchTest < ActionDispatch::IntegrationTest
     assert_equal [ "gid://dummy/Person/ana", "gid://dummy/Person/bo", "gid://dummy/Account/acme", AccessTrail::SupportSession.last.id, "Page", "/page", "GET" ], AccessTrail::Entry.where(entry_type: "Page opened").pick(:person_gid, :acted_as_gid, :account_gid, :support_session_id, :record_type, :record_label, :detail)
   end
 
+  test "the request that starts a support session writes no Page opened entry" do
+    sign_in "ana"
+
+    start_support_session
+
+    assert_equal [ "Support sign-in started" ], AccessTrail::Entry.pluck(:entry_type)
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
