@@ -3,6 +3,7 @@ require "access_trail/engine"
 
 module AccessTrail
   class UnsetSettingError < StandardError; end
+  class RetentionError < StandardError; end
 
   SETTINGS = %i[base_controller person_method layout reader name_of].freeze
 
@@ -66,5 +67,6 @@ module AccessTrail
   def self.check!
     unset = SETTINGS.reject { |setting| public_send(setting) }
     raise UnsetSettingError, unset.map { |setting| "AccessTrail.#{setting} is not set" }.join("\n") if unset.any?
+    raise RetentionError, "AccessTrail.retention must be at least one year" if retention < 1.year
   end
 end
