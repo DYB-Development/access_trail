@@ -107,6 +107,17 @@ class TrailPageTest < ActionDispatch::IntegrationTest
     assert_equal [ [ "", "" ], [ "Acme", "gid://dummy/Account/acme" ], [ "Globex", "gid://dummy/Account/globex" ] ], options_of("account")
   end
 
+  test "the entry type filter offers each entry type on the trail" do
+    AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Viewed")
+    AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Exported")
+    AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Viewed")
+    sign_in "ana"
+
+    get "/trail"
+
+    assert_equal [ [ "", "" ], [ "Exported", "Exported" ], [ "Viewed", "Viewed" ] ], options_of("entry_type")
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
