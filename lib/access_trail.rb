@@ -10,13 +10,17 @@ module AccessTrail
 
   mattr_accessor(*SETTINGS)
   mattr_accessor :export_address
+  mattr_accessor :starter
 
   def self.record(person:, account:, entry_type:, acted_as: nil, record_type: nil, record_code: nil, record_label: nil, detail: nil, address: nil, support_session: nil)
     Entry.create!(person_gid: person.to_global_id.to_s, acted_as_gid: acted_as&.to_global_id&.to_s, account_gid: account.to_global_id.to_s, entry_type: entry_type, record_type: record_type, record_code: record_code, record_label: record_label, detail: detail, address: address, support_session_id: support_session&.id)
   end
 
   def self.start_support_session(staff:, acted_as:, account:, reason:)
-    support_session = SupportSession.create!(staff_gid: staff.to_global_id.to_s, acted_as_gid: acted_as.to_global_id.to_s, account_gid: account.to_global_id.to_s, reason: reason, started_at: Time.current)
+    support_session = SupportSession.new(staff_gid: staff.to_global_id.to_s, acted_as_gid: acted_as.to_global_id.to_s, account_gid: account.to_global_id.to_s, reason: reason, started_at: Time.current)
+    return support_session.tap { support_session.errors.add(:base, "#{name_of.call(staff)} may not start a support session.") } unless starter&.call(staff)
+
+    support_session.save!
     record(person: staff, acted_as: acted_as, account: account, entry_type: "Support sign-in started", detail: reason, support_session: support_session)
     support_session
   end

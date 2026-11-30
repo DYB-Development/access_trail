@@ -13,6 +13,12 @@ class SupportSessionsTest < ActiveSupport::TestCase
     assert_equal [ "Support sign-in started", "gid://dummy/Person/ana", "gid://dummy/Person/bo", "gid://dummy/Account/acme", support_session.id ], AccessTrail::Entry.pick(:entry_type, :person_gid, :acted_as_gid, :account_gid, :support_session_id)
   end
 
+  test "starting a support session is refused, with a message, for a staff member the starter setting does not allow" do
+    support_session = start(staff: "bo")
+
+    assert_equal [ false, [ "Bo may not start a support session." ] ], [ support_session.persisted?, support_session.errors.full_messages ]
+  end
+
   private
 
   def start(staff: "ana")
