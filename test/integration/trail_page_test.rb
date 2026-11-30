@@ -42,6 +42,15 @@ class TrailPageTest < ActionDispatch::IntegrationTest
     assert_equal [ "Newer", "Older" ], css_select("tbody tr td:nth-child(2)").map { |cell| cell.text.strip }
   end
 
+  test "on a phone screen each entry is shown as a list item with every value under its heading" do
+    AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Viewed")
+    sign_in "ana"
+
+    get "/trail"
+
+    assert_equal 5, css_select("tbody tr td.ks-table-phone-list-cell").size
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
