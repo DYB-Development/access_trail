@@ -25,6 +25,10 @@ module AccessTrail
     support_session
   end
 
+  def self.end_support_session(support_session)
+    support_session.update!(ended_at: Time.current)
+  end
+
   def self.record_export(person:, account:, filters:, address: nil)
     used = filters(filters).map { |filter, value| "#{filter} #{value}" }
     record(person: person, account: account, entry_type: "Exported", address: address, detail: used.any? ? "Filters: #{used.join(", ")}" : "No filters")

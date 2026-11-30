@@ -34,6 +34,14 @@ class SupportSessionsTest < ActiveSupport::TestCase
     assert_equal [ false, [ "Reason can't be blank" ] ], [ support_session.persisted?, support_session.errors.full_messages ]
   end
 
+  test "ending a support session records when it ended" do
+    support_session = start
+
+    travel_to(Time.utc(2026, 11, 30, 10)) { AccessTrail.end_support_session(support_session) }
+
+    assert_equal Time.utc(2026, 11, 30, 10), support_session.reload.ended_at
+  end
+
   private
 
   def start(staff: "ana")
