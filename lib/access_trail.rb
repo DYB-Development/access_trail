@@ -18,6 +18,7 @@ module AccessTrail
     entries = entries.where(account_gid: filters[:account]) if filters[:account]
     entries = entries.where(entry_type: filters[:entry_type]) if filters[:entry_type]
     entries = entries.where(created_at: Date.iso8601(filters[:from]).beginning_of_day..) if filters[:from]
+    entries = entries.where(created_at: ..Date.iso8601(filters[:to]).end_of_day) if filters[:to]
     entries
   end
 
