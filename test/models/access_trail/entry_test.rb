@@ -71,4 +71,10 @@ class EntryTest < ActiveSupport::TestCase
 
     assert_equal "gid://dummy/DeletedRecord/gone", entry.person_name
   end
+
+  test "the entry the prune task writes names the task as who acted" do
+    entry = AccessTrail.prune
+
+    assert_equal "access_trail:prune", entry.person_name
+  end
 end

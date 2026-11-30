@@ -11,7 +11,8 @@ module AccessTrail
     relation_delegate_class(ActiveRecord::Relation).include(Unchangeable)
 
     def self.name_for(gid)
-      AccessTrail.name_of.call(GlobalID::Locator.locate(gid))
+      located = GlobalID::Locator.locate(gid)
+      located ? AccessTrail.name_of.call(located) : gid
     rescue ActiveRecord::RecordNotFound
       gid
     end
