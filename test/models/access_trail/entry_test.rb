@@ -19,6 +19,12 @@ class EntryTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::ReadOnlyRecord) { AccessTrail::Entry.where(entry_type: "Viewed").update_all(entry_type: "Changed") }
   end
 
+  test "entries cannot be removed with delete_all" do
+    AccessTrail.record(person: Person.new("ana"), account: Account.new("acme"), entry_type: "Viewed")
+
+    assert_raises(ActiveRecord::ReadOnlyRecord) { AccessTrail::Entry.where(entry_type: "Viewed").delete_all }
+  end
+
   test "an entry names who acted through the host's name setting" do
     entry = AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Viewed")
 
