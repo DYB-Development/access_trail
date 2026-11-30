@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-11-30
+
+### Fixed
+- Linking trail entries to a support session is now split into three migrations of its own, so a host running strong_migrations accepts it, installed with `bin/rails access_trail:install:migrations`.
+- The first adds the `support_session_id` column with its index added concurrently, the second adds the foreign key without validating it, and the third validates the foreign key.
+- The 0.3.0 migration now only creates the `access_trail_support_sessions` table.
+- A host that already ran the 0.3.0 migration, and so already has the column and the foreign key, can run the new migrations safely.
+
 ## [0.3.0] - 2026-11-30
 
 ### Added
