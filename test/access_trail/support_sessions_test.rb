@@ -28,6 +28,12 @@ class SupportSessionsTest < ActiveSupport::TestCase
     AccessTrail.starter = starter
   end
 
+  test "starting a support session with no reason is refused, with a message" do
+    support_session = AccessTrail.start_support_session(staff: Person.new("ana"), acted_as: Person.new("bo"), account: Account.new("acme"), reason: "")
+
+    assert_equal [ false, [ "Reason can't be blank" ] ], [ support_session.persisted?, support_session.errors.full_messages ]
+  end
+
   private
 
   def start(staff: "ana")

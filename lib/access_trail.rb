@@ -20,7 +20,7 @@ module AccessTrail
     support_session = SupportSession.new(staff_gid: staff.to_global_id.to_s, acted_as_gid: acted_as.to_global_id.to_s, account_gid: account.to_global_id.to_s, reason: reason, started_at: Time.current)
     return support_session.tap { support_session.errors.add(:base, "#{name_of.call(staff)} may not start a support session.") } unless starter&.call(staff)
 
-    support_session.save!
+    return support_session unless support_session.save
     record(person: staff, acted_as: acted_as, account: account, entry_type: "Support sign-in started", detail: reason, support_session: support_session)
     support_session
   end
