@@ -7,6 +7,12 @@ class SupportSessionsTest < ActiveSupport::TestCase
     assert_equal [ "gid://dummy/Person/ana", "gid://dummy/Person/bo", "gid://dummy/Account/acme", "Reproduce a billing error", Time.utc(2026, 11, 30, 9), nil ], AccessTrail::SupportSession.pick(:staff_gid, :acted_as_gid, :account_gid, :reason, :started_at, :ended_at)
   end
 
+  test "starting a support session writes a Support sign-in started entry naming the staff member as who acted and the person acted as" do
+    support_session = start
+
+    assert_equal [ "Support sign-in started", "gid://dummy/Person/ana", "gid://dummy/Person/bo", "gid://dummy/Account/acme", support_session.id ], AccessTrail::Entry.pick(:entry_type, :person_gid, :acted_as_gid, :account_gid, :support_session_id)
+  end
+
   private
 
   def start(staff: "ana")
