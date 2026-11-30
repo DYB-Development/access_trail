@@ -32,6 +32,16 @@ class TrailPageTest < ActionDispatch::IntegrationTest
     assert_equal [ "Bo", "Viewed", "Stripe charge", "Acme", "November 29, 2026 12:00" ], css_select("tbody tr td").map { |cell| cell.text.strip }
   end
 
+  test "entries are listed newest first" do
+    travel_to(Time.utc(2026, 11, 29, 12)) { AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Older") }
+    travel_to(Time.utc(2026, 11, 29, 13)) { AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Newer") }
+    sign_in "ana"
+
+    get "/trail"
+
+    assert_equal [ "Newer", "Older" ], css_select("tbody tr td:nth-child(2)").map { |cell| cell.text.strip }
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
