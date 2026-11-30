@@ -6,6 +6,9 @@ module AccessTrail
 
     def show
       @support_session = SupportSession.find(params[:id])
+      @pages = Entry.where(support_session_id: @support_session.id, entry_type: "Page opened").order(:created_at, :id).map do |entry|
+        { page: entry.record_label, request_method: entry.detail, time: helpers.l(entry.created_at, format: :long) }
+      end
     end
 
     def destroy

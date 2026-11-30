@@ -8,4 +8,7 @@
     { label: "Started", value: l(@support_session.started_at, format: :long) },
     { label: "Ended", value: @support_session.ended_at && l(@support_session.ended_at, format: :long), fallback: "Open" }
   ]) %>
+  <%= ui_section(title: "Pages opened") do %>
+    <%= ui_data_table(items: @pages, columns: [ { page: "Page" }, { request_method: "Method" }, { time: "Time" } ], empty_message: "No pages were opened.", phone_list: true) %>
+  <% end %>
 <% end %>
