@@ -1,0 +1,61 @@
+require "test_helper"
+
+class TrailPageTest < ActionDispatch::IntegrationTest
+  test "a reader sees the trail page in the host's layout" do
+    sign_in "ana"
+
+    get "/trail"
+
+    assert_equal [ "Dummy", "Access trail" ], [ css_select("title").text, css_select("h1").text ]
+  end
+
+  test "a person the reader setting does not allow is answered not found" do
+    sign_in "bo"
+
+    get "/trail"
+
+    assert_response :not_found
+  end
+
+  test "a visitor who is not signed in is answered not found without the reader setting being asked" do
+    get "/trail"
+
+    assert_response :not_found
+  end
+
+  test "each entry shows who acted, the entry type, the record's label, the account and the time" do
+    travel_to(Time.utc(2026, 11, 29, 12)) { AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Viewed", record_type: "Integration call", record_code: "c4ll", record_label: "Stripe charge") }
+    sign_in "ana"
+
+    get "/trail"
+
+    assert_equal [ "Bo", "Viewed", "Stripe charge", "Acme", "November 29, 2026 12:00" ], values_in("tbody tr td")
+  end
+
+  test "entries are listed newest first" do
+    travel_to(Time.utc(2026, 11, 29, 12)) { AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Older") }
+    travel_to(Time.utc(2026, 11, 29, 13)) { AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Newer") }
+    sign_in "ana"
+
+    get "/trail"
+
+    assert_equal [ "Newer", "Older" ], values_in("tbody tr td:nth-child(2)")
+  end
+
+  test "on a phone screen each entry is shown as a list item with every value under its heading" do
+    AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Viewed")
+    sign_in "ana"
+
+    get "/trail"
+
+    assert_equal [ "Who", "Entry type", "Record", "Account", "Time" ], css_select("tbody tr td.ks-table-phone-list-cell span.sm\\:hidden").map(&:text)
+  end
+
+  private
+
+  def sign_in(person) = get("/sign_in", params: { person: person })
+
+  def values_in(selector)
+    css_select(selector).map { |cell| cell.children.reject { |node| node.name == "span" }.map(&:text).join.strip }
+  end
+end

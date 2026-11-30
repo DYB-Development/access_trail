@@ -1,0 +1,27 @@
+scope: access trail — an append-only record of who accessed which record in a host Rails app, each entry naming the person, the account, the entry type, the record's type, public code and label, a short detail, the network address and the time, with people and accounts stored by global id, recorded by the host at the moments it chooses, and a mounted trail page drawn with keystone_ui that lists every entry newest first, reads as a list on a phone screen, is shown only to a person the host's reader setting allows and answers not found to everyone else, and a boot check that refuses to start the app while a host setting is unset
+
+install:
+  - gem "access_trail"
+  - bin/rails access_trail:install:migrations
+  - mount AccessTrail::Engine
+  - AccessTrail.base_controller=
+  - AccessTrail.person_method=
+  - AccessTrail.layout=
+  - AccessTrail.reader=
+  - AccessTrail.name_of=
+  - AccessTrail::UnsetSettingError
+
+develop:
+  - AccessTrail.record
+  - AccessTrail::Entry
+
+sources:
+  - lib/access_trail.rb
+  - lib/access_trail/engine.rb
+  - config/routes.rb
+  - db/migrate/20261130022543_create_access_trail_entries.rb
+  - app/models/access_trail/entry.rb
+  - app/controllers/access_trail/application_controller.rb
+  - app/controllers/access_trail/entries_controller.rb
+  - app/views/access_trail/entries/index.html.erb
+  - README.md

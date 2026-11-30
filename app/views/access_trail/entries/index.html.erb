@@ -1,0 +1,4 @@
+<%= ui_page(max_width: :xl) do %>
+  <%= ui_page_header(title: "Access trail") %>
+  <%= ui_data_table(items: @rows, columns: [ { who: "Who" }, { entry_type: "Entry type" }, { record: "Record" }, { account: "Account" }, { time: "Time" } ], empty_message: "No entries are recorded.", phone_list: true) %>
+<% end %>
