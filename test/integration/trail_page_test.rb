@@ -29,7 +29,7 @@ class TrailPageTest < ActionDispatch::IntegrationTest
 
     get "/trail"
 
-    assert_equal [ "Bo", "Viewed", "Stripe charge", "Acme", "November 29, 2026 12:00" ], css_select("tbody tr td").map { |cell| cell.text.strip }
+    assert_equal [ "Bo", "Viewed", "Stripe charge", "Acme", "November 29, 2026 12:00" ], values_in("tbody tr td")
   end
 
   test "entries are listed newest first" do
@@ -39,7 +39,7 @@ class TrailPageTest < ActionDispatch::IntegrationTest
 
     get "/trail"
 
-    assert_equal [ "Newer", "Older" ], css_select("tbody tr td:nth-child(2)").map { |cell| cell.text.strip }
+    assert_equal [ "Newer", "Older" ], values_in("tbody tr td:nth-child(2)")
   end
 
   test "on a phone screen each entry is shown as a list item with every value under its heading" do
@@ -48,10 +48,14 @@ class TrailPageTest < ActionDispatch::IntegrationTest
 
     get "/trail"
 
-    assert_equal 5, css_select("tbody tr td.ks-table-phone-list-cell").size
+    assert_equal [ "Who", "Entry type", "Record", "Account", "Time" ], css_select("tbody tr td.ks-table-phone-list-cell span.sm\\:hidden").map(&:text)
   end
 
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
+
+  def values_in(selector)
+    css_select(selector).map { |cell| cell.children.reject { |node| node.name == "span" }.map(&:text).join.strip }
+  end
 end
