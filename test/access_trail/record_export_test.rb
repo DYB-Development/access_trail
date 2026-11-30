@@ -12,4 +12,10 @@ class RecordExportTest < ActiveSupport::TestCase
 
     assert_equal "Filters: entry_type Viewed, from 2026-11-01", AccessTrail::Entry.pick(:detail)
   end
+
+  test "an export that used no filters says so in its entry's detail" do
+    AccessTrail.record_export(person: Person.new("ana"), account: Account.new("acme"), filters: {})
+
+    assert_equal "No filters", AccessTrail::Entry.pick(:detail)
+  end
 end
