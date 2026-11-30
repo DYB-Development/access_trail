@@ -13,12 +13,5 @@ module AccessTrail
         { who: names[entry.person_gid], entry_type: entry.entry_type, record: entry.record_label, account: names[entry.account_gid], time: helpers.l(entry.created_at, format: :long) }
       end
     end
-
-    private
-
-    def refuse_unless_reader
-      person = send(AccessTrail.person_method)
-      head :not_found unless person && AccessTrail.reader.call(person)
-    end
   end
 end
