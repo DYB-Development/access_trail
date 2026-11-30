@@ -25,8 +25,13 @@ module AccessTrail
     support_session
   end
 
-  def self.end_support_session(support_session)
+  def self.end_support_session(support_session, address: nil)
     support_session.update!(ended_at: Time.current)
+    record_in(support_session, entry_type: "Support sign-in ended", address: address)
+  end
+
+  def self.record_in(support_session, entry_type:, **details)
+    Entry.create!(person_gid: support_session.staff_gid, acted_as_gid: support_session.acted_as_gid, account_gid: support_session.account_gid, support_session_id: support_session.id, entry_type: entry_type, **details)
   end
 
   def self.record_export(person:, account:, filters:, address: nil)

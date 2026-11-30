@@ -42,6 +42,14 @@ class SupportSessionsTest < ActiveSupport::TestCase
     assert_equal Time.utc(2026, 11, 30, 10), support_session.reload.ended_at
   end
 
+  test "ending a support session writes a Support sign-in ended entry naming the staff member as who acted and the person acted as" do
+    support_session = start
+
+    AccessTrail.end_support_session(support_session, address: "203.0.113.9")
+
+    assert_equal [ "gid://dummy/Person/ana", "gid://dummy/Person/bo", "gid://dummy/Account/acme", support_session.id, "203.0.113.9" ], AccessTrail::Entry.where(entry_type: "Support sign-in ended").pick(:person_gid, :acted_as_gid, :account_gid, :support_session_id, :address)
+  end
+
   private
 
   def start(staff: "ana")
