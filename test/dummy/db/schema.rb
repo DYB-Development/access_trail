@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_203847) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_203952) do
   create_table "access_trail_entries", force: :cascade do |t|
     t.string "person_gid", null: false
     t.string "account_gid", null: false
