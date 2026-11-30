@@ -17,6 +17,17 @@ class PruneTest < ActiveSupport::TestCase
     assert AccessTrail::Entry.exists?(entry_type: "Recent")
   end
 
+  test "pruning keeps entries within a longer retention period the host sets" do
+    AccessTrail.retention = 2.years
+    travel_to(18.months.ago) { record("Kept longer") }
+
+    AccessTrail.prune
+
+    assert AccessTrail::Entry.exists?(entry_type: "Kept longer")
+  ensure
+    AccessTrail.retention = 1.year
+  end
+
   private
 
   def record(entry_type) = AccessTrail.record(person: Person.new("ana"), account: Account.new("acme"), entry_type: entry_type)
