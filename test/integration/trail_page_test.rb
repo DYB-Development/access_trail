@@ -146,6 +146,14 @@ class TrailPageTest < ActionDispatch::IntegrationTest
     AccessTrail.export_address = nil
   end
 
+  test "with no export address set, the page shows no Export link" do
+    sign_in "ana"
+
+    get "/trail", params: { entry_type: "Viewed" }
+
+    assert_empty css_select("a").select { |link| link.text.strip == "Export" }
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
