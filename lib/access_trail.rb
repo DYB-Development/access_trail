@@ -6,11 +6,42 @@ module AccessTrail
 
   SETTINGS = %i[base_controller person_method layout reader name_of].freeze
 
-  mattr_accessor(*SETTINGS)
+  FILTERS = %i[person account entry_type from to].freeze
 
-  def self.record(person:, account:, entry_type:, record_type: nil, record_code: nil, record_label: nil, detail: nil, address: nil)
-    Entry.create!(person_gid: person.to_global_id.to_s, account_gid: account.to_global_id.to_s, entry_type: entry_type, record_type: record_type, record_code: record_code, record_label: record_label, detail: detail, address: address)
+  mattr_accessor(*SETTINGS)
+  mattr_accessor :export_address
+
+  def self.record(person:, account:, entry_type:, acted_as: nil, record_type: nil, record_code: nil, record_label: nil, detail: nil, address: nil)
+    Entry.create!(person_gid: person.to_global_id.to_s, acted_as_gid: acted_as&.to_global_id&.to_s, account_gid: account.to_global_id.to_s, entry_type: entry_type, record_type: record_type, record_code: record_code, record_label: record_label, detail: detail, address: address)
   end
+
+  def self.record_export(person:, account:, filters:, address: nil)
+    used = filters(filters).map { |filter, value| "#{filter} #{value}" }
+    record(person: person, account: account, entry_type: "Exported", address: address, detail: used.any? ? "Filters: #{used.join(", ")}" : "No filters")
+  end
+
+  def self.filters(given)
+    FILTERS.index_with { |filter| given[filter].presence }.compact
+  end
+
+  def self.entries(given = {})
+    filters = filters(given)
+    entries = Entry.order(created_at: :desc, id: :desc)
+    entries = entries.where(person_gid: filters[:person]) if filters[:person]
+    entries = entries.where(account_gid: filters[:account]) if filters[:account]
+    entries = entries.where(entry_type: filters[:entry_type]) if filters[:entry_type]
+    from, to = day(filters[:from]), day(filters[:to])
+    entries = entries.where(created_at: from.beginning_of_day..) if from
+    entries = entries.where(created_at: ..to.end_of_day) if to
+    entries
+  end
+
+  def self.day(value)
+    Date.iso8601(value) if value
+  rescue Date::Error
+    nil
+  end
+  private_class_method :day
 
   def self.check!
     unset = SETTINGS.reject { |setting| public_send(setting) }

@@ -6,4 +6,34 @@ class EntryTest < ActiveSupport::TestCase
 
     assert_raises(ActiveRecord::ReadOnlyRecord) { entry.update!(entry_type: "Changed") }
   end
+
+  test "an entry names who acted through the host's name setting" do
+    entry = AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Viewed")
+
+    assert_equal "Bo", entry.person_name
+  end
+
+  test "an entry names its account through the host's name setting" do
+    entry = AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Viewed")
+
+    assert_equal "Acme", entry.account_name
+  end
+
+  test "an entry names who the person acted as through the host's name setting" do
+    entry = AccessTrail.record(person: Person.new("ana"), acted_as: Person.new("bo"), account: Account.new("acme"), entry_type: "Viewed")
+
+    assert_equal "Bo", entry.acted_as_name
+  end
+
+  test "an entry where the person acted as nobody else names no one" do
+    entry = AccessTrail.record(person: Person.new("ana"), account: Account.new("acme"), entry_type: "Viewed")
+
+    assert_nil entry.acted_as_name
+  end
+
+  test "an entry whose person was deleted names the person by global id" do
+    entry = AccessTrail.record(person: DeletedRecord.new("gone"), account: Account.new("acme"), entry_type: "Viewed")
+
+    assert_equal "gid://dummy/DeletedRecord/gone", entry.person_name
+  end
 end

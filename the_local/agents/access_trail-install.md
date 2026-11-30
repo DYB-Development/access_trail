@@ -1,8 +1,8 @@
 ---
 name: access_trail-install
-description: Use to hook access_trail into a project — adding the gem, copying and running its migration, mounting the trail page, setting the five host settings (base controller, person method, layout, reader, name of), and clearing the boot error that names an unset setting.
+description: Use to hook access_trail into a project — adding the gem, copying and running its migrations, mounting the trail page, setting the five required host settings (base controller, person method, layout, reader, name of) and the optional export address, and clearing the boot error that names an unset setting.
 tools: Bash, Read, Edit
-scope: access trail — an append-only record of who accessed which record in a host Rails app, each entry naming the person, the account, the entry type, the record's type, public code and label, a short detail, the network address and the time, with people and accounts stored by global id, recorded by the host at the moments it chooses, and a mounted trail page drawn with keystone_ui that lists every entry newest first, reads as a list on a phone screen, is shown only to a person the host's reader setting allows and answers not found to everyone else, and a boot check that refuses to start the app while a host setting is unset
+scope: access trail — an append-only record of who accessed which record in a host Rails app, each entry naming the person, who they acted as, the account, the entry type, the record's type, public code and label, a short detail, the network address and the time, with people and accounts stored by global id, recorded by the host at the moments it chooses, and a mounted trail page drawn with keystone_ui that lists every entry newest first, narrows it by person, account, entry type and a date range, reads as a list on a phone screen, shows an Export link to the host's export address carrying its filters, is shown only to a person the host's reader setting allows and answers not found to everyone else, and a boot check that refuses to start the app while a host setting is unset, and a query that hands the host the same filtered entries the page shows, with each entry's names, and a call that records an export with the filters it used
 ---
 
 This local follows these steps exactly and invents none. Where a step needs a
@@ -11,15 +11,16 @@ value only the host's owner knows, it asks the developer rather than picking one
 ## What access_trail is
 
 A Rails engine that stores an append-only table of who accessed which record and
-shows it on a mounted trail page; hook it in when a host app has to answer who
-accessed a record and when.
+shows it on a mounted, filterable trail page; hook it in when a host app has to
+answer who accessed a record and when.
 
 ## Interface
 
 - `gem "access_trail"` — the Gemfile line that adds the gem; it brings in
   keystone_ui, which draws the trail page.
-- `bin/rails access_trail:install:migrations` — copies the migration that creates
-  the `access_trail_entries` table into the host's `db/migrate`.
+- `bin/rails access_trail:install:migrations` — copies the gem's migrations,
+  which create the `access_trail_entries` table and add its `acted_as_gid`
+  column, into the host's `db/migrate`.
 - `mount AccessTrail::Engine` — the line in the host's `config/routes.rb` that
   puts the trail page at a path the host chooses.
 - `AccessTrail.base_controller=` — the name, as a String, of the host controller
@@ -33,9 +34,14 @@ accessed a record and when.
   whether that person may read the trail.
 - `AccessTrail.name_of=` — a callable given a person or an account that returns
   the name the trail page shows for it.
+- `AccessTrail.export_address=` — optional; the address, as a String, of the
+  host's own export of the trail. When set, the trail page shows an Export link
+  to it carrying the page's current filters as query parameters. When unset, the
+  page shows no Export link.
 - `AccessTrail::UnsetSettingError` — raised at boot, and again after every code
-  reload, while any of the five settings is unset, with one line per unset
-  setting in the form `AccessTrail.<setting> is not set`.
+  reload, while any of the five required settings is unset, with one line per
+  unset setting in the form `AccessTrail.<setting> is not set`. The export address
+  is not checked.
 
 ## How to use it
 
@@ -47,14 +53,15 @@ accessed a record and when.
    gem "access_trail"
    ```
    Then run `bundle install`.
-3. Copy and run the migration:
+3. Copy and run the migrations:
    ```sh
    bin/rails access_trail:install:migrations
    bin/rails db:migrate
    ```
-   This adds one migration file to `db/migrate` and the `access_trail_entries`
-   table to `db/schema.rb`.
-4. Ask the developer for each of the five settings. None has a safe default:
+   This adds two migration files to `db/migrate` and the `access_trail_entries`
+   table, with its `acted_as_gid` column, to `db/schema.rb`.
+4. Ask the developer for each of the five required settings. None has a safe
+   default:
    - **Base controller** — which host controller signs people in and should run
      before the trail page, such as `"ApplicationController"` or an admin base
      controller.
@@ -67,17 +74,24 @@ accessed a record and when.
    - **Name of** — how a person and an account are shown on the page. The same
      callable is given both, so ask whether the two models share a method
      such as `name`, or whether the callable must tell them apart.
-5. Create `config/initializers/access_trail.rb` with the developer's answers:
+5. Ask the developer whether the trail page should show an Export link. If yes,
+   ask for the address of the host's export, such as
+   `"/csv/exports/access_trail"`. The link appends the page's filters as query
+   parameters named `person`, `account`, `entry_type`, `from` and `to`, so the
+   host's export must read those. Building that export is out of scope here.
+6. Create `config/initializers/access_trail.rb` with the developer's answers:
    ```ruby
    AccessTrail.base_controller = "ApplicationController"
    AccessTrail.person_method = :current_user
    AccessTrail.layout = "application"
    AccessTrail.reader = ->(person) { person.admin? }
    AccessTrail.name_of = ->(person_or_account) { person_or_account.name }
+   AccessTrail.export_address = "/csv/exports/access_trail"
    ```
+   Leave out the `export_address` line if the developer wants no Export link.
    The settings must be set in an initializer, since the boot check runs once
    initializers have loaded.
-6. Ask the developer for the path the trail page should live at, then add the
+7. Ask the developer for the path the trail page should live at, then add the
    mount to `config/routes.rb`, inside any scope or constraint that should guard
    it:
    ```ruby
@@ -88,15 +102,19 @@ accessed a record and when.
 ## Conventions
 
 - Boot the app with `bin/rails runner 'puts :ok'`. An
-  `AccessTrail::UnsetSettingError` lists every setting still unset, one per line;
-  set each one in the initializer and boot again.
+  `AccessTrail::UnsetSettingError` lists every required setting still unset, one
+  per line; set each one in the initializer and boot again.
 - Visit the mount path signed in as a person the reader rule allows and confirm
-  the page titled "Access trail" loads. Signed out, or signed in as anyone else,
-  the same path answers 404 by design, not as a failure.
+  the page titled "Access trail" loads, with its Person, Account, Entry type,
+  From and To filters. Signed out, or signed in as anyone else, the same path
+  answers 404 by design, not as a failure.
+- With an export address set, confirm the page's Export link points at it and
+  carries the filters applied on the page.
 - The people and accounts later passed to the gem are stored by global id, so
   their models must include `GlobalID::Identification`, which every Active Record
   model does.
 - After upgrading the gem, run `bin/rails access_trail:install:migrations` again
   to copy any migration the new version adds, then `bin/rails db:migrate`.
-- Recording entries and reading stored entries are out of scope here; hand that
-  work to `access_trail-develop`.
+- Recording entries, recording an export, reading filtered entries and building
+  the host's export are out of scope here; hand that work to
+  `access_trail-develop`.
