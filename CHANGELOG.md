@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-30
+
+### Added
+- The `access_trail:prune` task removes every entry older than the retention period and writes a `Pruned` entry saying how many it removed, and `AccessTrail.prune` does the same from code.
+- When the `Pruned` entry cannot be written, pruning removes nothing.
+- `AccessTrail.retention` sets how long entries are kept, one year by default.
+- A retention period shorter than one year stops the app from booting with `AccessTrail::RetentionError`.
+- `AccessTrail.session_time_limit` sets how long a support session may stay open, eight hours by default.
+- A support session open longer than the time limit ends on its next page and writes a `Support sign-in ended` entry with the detail `Timed out`.
+- A support session ends on its next page once `AccessTrail.starter` no longer allows the staff member, and writes a `Support sign-in ended` entry with the detail `No longer allowed to start a support session`.
+- `AccessTrail.end_support_session` takes an optional `detail:` for its ended entry.
+- `AccessTrail.record!` records an entry and raises `AccessTrail::NotRecordedError` when the entry could not be written.
+
+### Changed
+- An entry now also refuses `delete`, and `AccessTrail::Entry` and its queries refuse `update_all`, `delete_all` and `upsert_all`, each raising `ActiveRecord::ReadOnlyRecord` and leaving the entry as it was.
+
+### Install
+- Schedule `bin/rails access_trail:prune` in the host, for example once a day.
+- Set `AccessTrail.retention` to keep entries longer than one year, and `AccessTrail.session_time_limit` to change the eight-hour limit.
+
 ## [0.3.1] - 2026-11-30
 
 ### Fixed
