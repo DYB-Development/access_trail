@@ -163,6 +163,16 @@ class TrailPageTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "No entries match these filters."
   end
 
+  test "a reader narrows the trail to a deleted person by the global id the filter offers" do
+    AccessTrail.record(person: DeletedRecord.new("gone"), account: Account.new("acme"), entry_type: "Viewed")
+    AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Viewed")
+    sign_in "ana"
+
+    get "/trail", params: { person: "gid://dummy/DeletedRecord/gone" }
+
+    assert_equal [ [ "gid://dummy/DeletedRecord/gone" ], "gid://dummy/DeletedRecord/gone" ], [ values_in("tbody tr td:nth-child(1)"), css_select("select[name=person] option[selected]").first&.text ]
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
