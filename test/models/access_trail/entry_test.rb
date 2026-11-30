@@ -24,4 +24,10 @@ class EntryTest < ActiveSupport::TestCase
 
     assert_equal "Bo", entry.acted_as_name
   end
+
+  test "an entry where the person acted as nobody else names no one" do
+    entry = AccessTrail.record(person: Person.new("ana"), account: Account.new("acme"), entry_type: "Viewed")
+
+    assert_nil entry.acted_as_name
+  end
 end
