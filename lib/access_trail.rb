@@ -44,8 +44,10 @@ module AccessTrail
   end
 
   def self.prune
-    removed = ActiveRecord::Relation.instance_method(:delete_all).bind_call(Entry.where(created_at: ...retention.ago))
-    Entry.create!(person_gid: PRUNE_TASK, account_gid: PRUNE_TASK, entry_type: "Pruned", detail: "Removed #{removed} #{"entry".pluralize(removed)} older than #{retention.inspect}")
+    Entry.transaction(requires_new: true) do
+      removed = ActiveRecord::Relation.instance_method(:delete_all).bind_call(Entry.where(created_at: ...retention.ago))
+      Entry.create!(person_gid: PRUNE_TASK, account_gid: PRUNE_TASK, entry_type: "Pruned", detail: "Removed #{removed} #{"entry".pluralize(removed)} older than #{retention.inspect}")
+    end
   end
 
   def self.filters(given)

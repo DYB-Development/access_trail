@@ -36,6 +36,20 @@ class PruneTest < ActiveSupport::TestCase
     assert_equal "Removed 2 entries older than 1 year", AccessTrail::Entry.where(entry_type: "Pruned").pick(:detail)
   end
 
+  test "pruning removes nothing when its own entry cannot be written" do
+    travel_to(13.months.ago) { record("Old") }
+
+    AccessTrail::Entry.define_singleton_method(:create!) { |**| raise ActiveRecord::StatementInvalid }
+    begin
+      AccessTrail.prune
+    rescue ActiveRecord::StatementInvalid
+    end
+
+    assert AccessTrail::Entry.exists?(entry_type: "Old")
+  ensure
+    AccessTrail::Entry.singleton_class.remove_method(:create!)
+  end
+
   private
 
   def record(entry_type) = AccessTrail.record(person: Person.new("ana"), account: Account.new("acme"), entry_type: entry_type)
