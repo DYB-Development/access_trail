@@ -5,6 +5,7 @@ module AccessTrail
     SESSION_KEY = :access_trail_support_session_id
 
     included do
+      helper KeystoneUiHelper
       helper_method :effective_person, :real_person, :support_session
       after_action :record_support_page
     end

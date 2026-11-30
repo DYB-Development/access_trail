@@ -1,0 +1,18 @@
+require "test_helper"
+
+class BannerTest < ActionDispatch::IntegrationTest
+  test "while a support session is open, the banner names the person and the account acted as" do
+    sign_in "ana"
+    start_support_session
+
+    get "/page"
+
+    assert_equal "Signed in as Bo in Acme", css_select("[role=alert]").text.strip
+  end
+
+  private
+
+  def sign_in(person) = get("/sign_in", params: { person: person })
+
+  def start_support_session = post("/support_sign_in", params: { acted_as: "bo", account: "acme", reason: "Reproduce a billing error" })
+end
