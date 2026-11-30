@@ -15,6 +15,7 @@ module AccessTrail
   mattr_accessor :export_address
   mattr_accessor :starter
   mattr_accessor :retention, default: 1.year
+  mattr_accessor :session_time_limit, default: 8.hours
 
   def self.record(person:, account:, entry_type:, acted_as: nil, record_type: nil, record_code: nil, record_label: nil, detail: nil, address: nil)
     Entry.create!(person_gid: person.to_global_id.to_s, acted_as_gid: acted_as&.to_global_id&.to_s, account_gid: account.to_global_id.to_s, entry_type: entry_type, record_type: record_type, record_code: record_code, record_label: record_label, detail: detail, address: address)
