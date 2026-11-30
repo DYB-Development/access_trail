@@ -22,6 +22,15 @@ class SupportSessionPageTest < ActionDispatch::IntegrationTest
     assert_equal [ [ "/page", "GET", "November 30, 2026 09:05" ] ], css_select("tbody tr").map { |row| row.css("td").map { |cell| cell.children.reject { |node| node.name == "span" }.map(&:text).join.strip } }
   end
 
+  test "a person the reader setting does not allow is answered not found on a support session's page" do
+    support_session = AccessTrail.start_support_session(staff: Person.new("ana"), acted_as: Person.new("bo"), account: Account.new("acme"), reason: "Reproduce a billing error")
+    sign_in "bo"
+
+    get "/trail/support_sessions/#{support_session.id}"
+
+    assert_response :not_found
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
