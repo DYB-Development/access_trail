@@ -31,6 +31,15 @@ class SupportSessionPageTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "an open support session's page says it is open where the end would be" do
+    support_session = AccessTrail.start_support_session(staff: Person.new("ana"), acted_as: Person.new("bo"), account: Account.new("acme"), reason: "Reproduce a billing error")
+    sign_in "ana"
+
+    get "/trail/support_sessions/#{support_session.id}"
+
+    assert_equal "Open", css_select("dl div").last.at_css("dd").text.strip
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
