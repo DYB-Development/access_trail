@@ -1,3 +1,5 @@
+require "keystone_ui"
+
 module AccessTrail
   class Engine < ::Rails::Engine
     isolate_namespace AccessTrail
