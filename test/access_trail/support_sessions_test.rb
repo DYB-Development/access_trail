@@ -50,6 +50,12 @@ class SupportSessionsTest < ActiveSupport::TestCase
     assert_equal [ "gid://dummy/Person/ana", "gid://dummy/Person/bo", "gid://dummy/Account/acme", support_session.id, "203.0.113.9" ], AccessTrail::Entry.where(entry_type: "Support sign-in ended").pick(:person_gid, :acted_as_gid, :account_gid, :support_session_id, :address)
   end
 
+  test "a support session's started entry keeps the network address it came from" do
+    AccessTrail.start_support_session(staff: Person.new("ana"), acted_as: Person.new("bo"), account: Account.new("acme"), reason: "Reproduce a billing error", address: "203.0.113.9")
+
+    assert_equal "203.0.113.9", AccessTrail::Entry.pick(:address)
+  end
+
   private
 
   def start(staff: "ana")
