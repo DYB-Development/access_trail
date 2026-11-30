@@ -51,6 +51,27 @@ class TrailPageTest < ActionDispatch::IntegrationTest
     assert_equal [ "Who", "Entry type", "Record", "Account", "Time" ], css_select("tbody tr td.ks-table-phone-list-cell span.sm\\:hidden").map(&:text)
   end
 
+  test "an entry whose person was deleted shows the person's global id" do
+    AccessTrail.record(person: DeletedRecord.new("gone"), account: Account.new("acme"), entry_type: "Viewed")
+    sign_in "ana"
+
+    get "/trail"
+
+    assert_equal [ "gid://dummy/TrailPageTest::DeletedRecord/gone" ], values_in("tbody tr td:nth-child(1)")
+  end
+
+  class DeletedRecord
+    include GlobalID::Identification
+
+    attr_reader :id
+
+    def self.find(id) = raise(ActiveRecord::RecordNotFound)
+
+    def initialize(id)
+      @id = id
+    end
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
