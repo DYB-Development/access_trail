@@ -30,9 +30,9 @@ module AccessTrail
     support_session
   end
 
-  def self.end_support_session(support_session, address: nil)
+  def self.end_support_session(support_session, address: nil, detail: nil)
     support_session.update!(ended_at: Time.current)
-    record_in(support_session, entry_type: "Support sign-in ended", address: address)
+    record_in(support_session, entry_type: "Support sign-in ended", detail: detail, address: address)
   end
 
   def self.record_in(support_session, entry_type:, **details)
