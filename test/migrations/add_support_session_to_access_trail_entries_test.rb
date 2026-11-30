@@ -16,4 +16,8 @@ class AddSupportSessionToAccessTrailEntriesTest < ActiveSupport::TestCase
 
     assert @connection.index_exists?(:access_trail_entries, :support_session_id)
   end
+
+  test "installing the reference migration on a host that already has the reference from 0.3.0 runs" do
+    assert_nothing_raised { @migration.migrate(:up) }
+  end
 end
