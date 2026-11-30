@@ -3,6 +3,10 @@ module AccessTrail
     before_action :refuse_unless_reader
 
     def index
+      names = Hash.new { |known, gid| known[gid] = AccessTrail.name_of.call(GlobalID::Locator.locate(gid)) }
+      @rows = Entry.all.map do |entry|
+        { who: names[entry.person_gid], entry_type: entry.entry_type, record: entry.record_label, account: names[entry.account_gid], time: helpers.l(entry.created_at, format: :long) }
+      end
     end
 
     private

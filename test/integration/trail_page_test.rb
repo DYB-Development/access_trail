@@ -23,6 +23,15 @@ class TrailPageTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "each entry shows who acted, the entry type, the record's label, the account and the time" do
+    travel_to(Time.utc(2026, 11, 29, 12)) { AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Viewed", record_type: "Integration call", record_code: "c4ll", record_label: "Stripe charge") }
+    sign_in "ana"
+
+    get "/trail"
+
+    assert_equal [ "Bo", "Viewed", "Stripe charge", "Acme", "November 29, 2026 12:00" ], css_select("tbody tr td").map { |cell| cell.text.strip }
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
