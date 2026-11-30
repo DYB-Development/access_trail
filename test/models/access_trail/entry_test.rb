@@ -12,4 +12,10 @@ class EntryTest < ActiveSupport::TestCase
 
     assert_equal "Bo", entry.person_name
   end
+
+  test "an entry names its account through the host's name setting" do
+    entry = AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Viewed")
+
+    assert_equal "Acme", entry.account_name
+  end
 end
