@@ -2,7 +2,18 @@ require "access_trail/version"
 require "access_trail/engine"
 
 module AccessTrail
+  class UnsetSettingError < StandardError; end
+
+  SETTINGS = %i[base_controller person_method layout reader name_of].freeze
+
+  mattr_accessor(*SETTINGS)
+
   def self.record(person:, account:, entry_type:, record_type: nil, record_code: nil, record_label: nil, detail: nil, address: nil)
     Entry.create!(person_gid: person.to_global_id.to_s, account_gid: account.to_global_id.to_s, entry_type: entry_type, record_type: record_type, record_code: record_code, record_label: record_label, detail: detail, address: address)
+  end
+
+  def self.check!
+    unset = SETTINGS.reject { |setting| public_send(setting) }
+    raise UnsetSettingError, unset.map { |setting| "AccessTrail.#{setting} is not set" }.join("\n") if unset.any?
   end
 end
