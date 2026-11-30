@@ -41,6 +41,10 @@ module AccessTrail
     record(person: person, account: account, entry_type: "Exported", address: address, detail: used.any? ? "Filters: #{used.join(", ")}" : "No filters")
   end
 
+  def self.prune
+    ActiveRecord::Relation.instance_method(:delete_all).bind_call(Entry.where(created_at: ...retention.ago))
+  end
+
   def self.filters(given)
     FILTERS.index_with { |filter| given[filter].presence }.compact
   end
