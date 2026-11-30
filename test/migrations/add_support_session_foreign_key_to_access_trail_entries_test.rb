@@ -14,4 +14,10 @@ class AddSupportSessionForeignKeyToAccessTrailEntriesTest < ActiveSupport::TestC
 
     assert @connection.foreign_key_exists?(:access_trail_entries, :access_trail_support_sessions, column: :support_session_id)
   end
+
+  test "installing the foreign key migration on a host that already has the foreign key from 0.3.0 runs" do
+    @migration.migrate(:up)
+
+    assert_equal 1, @connection.foreign_keys(:access_trail_entries).count { |it| it.column == "support_session_id" }
+  end
 end
