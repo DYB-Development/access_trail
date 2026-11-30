@@ -60,6 +60,15 @@ class TrailPageTest < ActionDispatch::IntegrationTest
     assert_equal [ "gid://dummy/TrailPageTest::DeletedRecord/gone" ], values_in("tbody tr td:nth-child(1)")
   end
 
+  test "an entry whose account was deleted shows the account's global id" do
+    AccessTrail.record(person: Person.new("bo"), account: DeletedRecord.new("gone"), entry_type: "Viewed")
+    sign_in "ana"
+
+    get "/trail"
+
+    assert_equal [ "gid://dummy/TrailPageTest::DeletedRecord/gone" ], values_in("tbody tr td:nth-child(4)")
+  end
+
   class DeletedRecord
     include GlobalID::Identification
 
