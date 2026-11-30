@@ -97,6 +97,19 @@ class SwitchTest < ActionDispatch::IntegrationTest
     AccessTrail.starter = starter
   end
 
+  test "a support session ended because the staff member may no longer start one writes an ended entry saying so" do
+    sign_in "ana"
+    start_support_session
+    starter = AccessTrail.starter
+    AccessTrail.starter = ->(_person) { false }
+
+    get "/page"
+
+    assert_equal "No longer allowed to start a support session", AccessTrail::Entry.where(entry_type: "Support sign-in ended").pick(:detail)
+  ensure
+    AccessTrail.starter = starter
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
