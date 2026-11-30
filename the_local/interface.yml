@@ -1,4 +1,4 @@
-scope: access trail — an append-only record of who accessed which record in a host Rails app, each entry naming the person, who they acted as, the account, the entry type, the record's type, public code and label, a short detail, the network address and the time, with people and accounts stored by global id, recorded by the host at the moments it chooses, and a mounted trail page drawn with keystone_ui that lists every entry newest first, narrows it by person, account, entry type and a date range, reads as a list on a phone screen, shows an Export link to the host's export address carrying its filters, is shown only to a person the host's reader setting allows and answers not found to everyone else, and a boot check that refuses to start the app while a host setting is unset, and a query that hands the host the same filtered entries the page shows, with each entry's names, and a call that records an export with the filters it used, and support sessions in which a staff member the host's starter setting allows acts as another person in an account while their own sign-in stays in place, through a switch module the host includes that tells the host who is signed in and who really is signed in, records the start, the end and each page opened, with a banner partial carrying an End button and a page for each session listing who, as whom, the account, the reason, the start, the end and each page opened
+scope: access trail — an append-only record of who accessed which record in a host Rails app, each entry naming the person, who they acted as, the account, the entry type, the record's type, public code and label, a short detail, the network address and the time, with people and accounts stored by global id, recorded by the host at the moments it chooses, and a mounted trail page drawn with keystone_ui that lists every entry newest first, narrows it by person, account, entry type and a date range, reads as a list on a phone screen, shows an Export link to the host's export address carrying its filters, is shown only to a person the host's reader setting allows and answers not found to everyone else, and a boot check that refuses to start the app while a host setting is unset, and a query that hands the host the same filtered entries the page shows, with each entry's names, and a call that records an export with the filters it used, and support sessions in which a staff member the host's starter setting allows acts as another person in an account while their own sign-in stays in place, through a switch module the host includes that tells the host who is signed in and who really is signed in, records the start, the end and each page opened, with a banner partial carrying an End button and a page for each session listing who, as whom, the account, the reason, the start, the end and each page opened, and a session that ends by itself on its next page once it is open past the host's time limit or the staff member may no longer start one, and entries that raise an error when anything tries to change or remove them, a prune task the host schedules that removes entries older than the retention period and writes an entry saying how many it removed, a retention period of one year that a host may lengthen and that refuses to boot when shortened, and a strict record call that raises an error when the entry could not be written
 
 install:
   - gem "access_trail"
@@ -11,12 +11,19 @@ install:
   - AccessTrail.name_of=
   - AccessTrail.export_address=
   - AccessTrail.starter=
+  - AccessTrail.retention=
+  - AccessTrail.session_time_limit=
+  - bin/rails access_trail:prune
   - include AccessTrail::Switch
   - render "access_trail/banner"
   - AccessTrail::UnsetSettingError
+  - AccessTrail::RetentionError
 
 develop:
   - AccessTrail.record
+  - AccessTrail.record!
+  - AccessTrail::NotRecordedError
+  - AccessTrail.prune
   - AccessTrail.entries
   - AccessTrail.filters
   - AccessTrail.record_export
@@ -33,6 +40,7 @@ develop:
 sources:
   - lib/access_trail.rb
   - lib/access_trail/engine.rb
+  - lib/tasks/access_trail.rake
   - config/routes.rb
   - db/migrate/20261130022543_create_access_trail_entries.rb
   - db/migrate/20261130190029_add_acted_as_gid_to_access_trail_entries.rb

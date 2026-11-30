@@ -36,7 +36,25 @@ module AccessTrail
     def support_session
       return @support_session if defined?(@support_session)
 
-      @support_session = session[SESSION_KEY] && real_person && SupportSession.find_by(id: session[SESSION_KEY], staff_gid: real_person.to_global_id.to_s, ended_at: nil)
+      @support_session = open_support_session
+    end
+
+    private
+
+    def open_support_session
+      found = session[SESSION_KEY] && real_person && SupportSession.find_by(id: session[SESSION_KEY], staff_gid: real_person.to_global_id.to_s, ended_at: nil)
+      ending = found && support_session_ending(found)
+      return found unless ending
+
+      AccessTrail.end_support_session(found, address: request.remote_ip, detail: ending)
+      session.delete(SESSION_KEY)
+      nil
+    end
+
+    def support_session_ending(found)
+      return "Timed out" if found.started_at < AccessTrail.session_time_limit.ago
+
+      "No longer allowed to start a support session" unless AccessTrail.starter&.call(real_person)
     end
   end
 end

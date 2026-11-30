@@ -3,17 +3,29 @@ require "access_trail/engine"
 
 module AccessTrail
   class UnsetSettingError < StandardError; end
+  class RetentionError < StandardError; end
+  class NotRecordedError < StandardError; end
 
   SETTINGS = %i[base_controller person_method layout reader name_of].freeze
 
   FILTERS = %i[person account entry_type from to].freeze
 
+  PRUNE_TASK = "access_trail:prune".freeze
+
   mattr_accessor(*SETTINGS)
   mattr_accessor :export_address
   mattr_accessor :starter
+  mattr_accessor :retention, default: 1.year
+  mattr_accessor :session_time_limit, default: 8.hours
 
   def self.record(person:, account:, entry_type:, acted_as: nil, record_type: nil, record_code: nil, record_label: nil, detail: nil, address: nil)
     Entry.create!(person_gid: person.to_global_id.to_s, acted_as_gid: acted_as&.to_global_id&.to_s, account_gid: account.to_global_id.to_s, entry_type: entry_type, record_type: record_type, record_code: record_code, record_label: record_label, detail: detail, address: address)
+  end
+
+  def self.record!(**details)
+    record(**details)
+  rescue ActiveRecord::ActiveRecordError => error
+    raise NotRecordedError, "The access trail entry could not be written: #{error.message}"
   end
 
   def self.start_support_session(staff:, acted_as:, account:, reason:, address: nil)
@@ -25,9 +37,9 @@ module AccessTrail
     support_session
   end
 
-  def self.end_support_session(support_session, address: nil)
+  def self.end_support_session(support_session, address: nil, detail: nil)
     support_session.update!(ended_at: Time.current)
-    record_in(support_session, entry_type: "Support sign-in ended", address: address)
+    record_in(support_session, entry_type: "Support sign-in ended", detail: detail, address: address)
   end
 
   def self.record_in(support_session, entry_type:, **details)
@@ -37,6 +49,13 @@ module AccessTrail
   def self.record_export(person:, account:, filters:, address: nil)
     used = filters(filters).map { |filter, value| "#{filter} #{value}" }
     record(person: person, account: account, entry_type: "Exported", address: address, detail: used.any? ? "Filters: #{used.join(", ")}" : "No filters")
+  end
+
+  def self.prune
+    Entry.transaction(requires_new: true) do
+      removed = ActiveRecord::Relation.instance_method(:delete_all).bind_call(Entry.where(created_at: ...retention.ago))
+      Entry.create!(person_gid: PRUNE_TASK, account_gid: PRUNE_TASK, entry_type: "Pruned", detail: "Removed #{removed} #{"entry".pluralize(removed)} older than #{retention.inspect}")
+    end
   end
 
   def self.filters(given)
@@ -65,5 +84,6 @@ module AccessTrail
   def self.check!
     unset = SETTINGS.reject { |setting| public_send(setting) }
     raise UnsetSettingError, unset.map { |setting| "AccessTrail.#{setting} is not set" }.join("\n") if unset.any?
+    raise RetentionError, "AccessTrail.retention must be at least one year" if retention < 1.year
   end
 end

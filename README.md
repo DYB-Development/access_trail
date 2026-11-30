@@ -44,10 +44,12 @@ The app refuses to boot while any of the five is unset. It raises
 `AccessTrail::UnsetSettingError` naming every unset setting in one message, and the
 check runs again after every code reload.
 
-One more setting is optional:
+Three more settings are optional:
 
 ```ruby
 AccessTrail.export_address = "/csv/exports/access_trail"
+AccessTrail.retention = 2.years
+AccessTrail.session_time_limit = 4.hours
 ```
 
 - `export_address` is the address, as a String, of the host's own export of the
@@ -55,6 +57,12 @@ AccessTrail.export_address = "/csv/exports/access_trail"
   page's current filters as query parameters, such as
   `/csv/exports/access_trail?entry_type=Viewed&from=2026-11-01`. When it is not set,
   the page shows no Export link.
+- `retention` is how long entries are kept before the prune task removes them, as a
+  duration. It is one year by default. A host may set a longer period. A period
+  shorter than one year stops the app from booting with
+  `AccessTrail::RetentionError`.
+- `session_time_limit` is how long a support session may stay open, as a duration.
+  It is eight hours by default.
 
 ### Recording an entry
 
@@ -75,11 +83,51 @@ AccessTrail.record(
 Pass `acted_as:` with the person whose identity was used when it differs from the
 person who acted. People and accounts are stored by global id, so each must include
 `GlobalID::Identification`, as every Active Record model does. The entry keeps the
-time it was recorded. An entry cannot be changed once it is recorded.
+time it was recorded. `AccessTrail.record` returns the entry, and raises the
+database's own error when the entry could not be written.
 
 The record is kept as its type, its public code and its label, copied at the time
 of recording. Renaming the record later leaves the entry as it was. Never pass a
 credential, a secret or a request body as the label or the detail.
+
+`AccessTrail.record!` takes the same arguments and writes the same entry. When the
+entry could not be written, it raises `AccessTrail::NotRecordedError` naming the
+cause, so a host can refuse to show a page whose view was not recorded:
+
+```ruby
+def show
+  AccessTrail.record!(person: current_user, account: current_account, entry_type: "Viewed", record_type: "Integration call", record_code: call.public_code, record_label: call.name)
+rescue AccessTrail::NotRecordedError
+  render :not_recorded, status: :service_unavailable
+end
+```
+
+### Entries cannot be changed
+
+An entry cannot be changed or removed through the gem once it is recorded. Each of
+these raises `ActiveRecord::ReadOnlyRecord` and leaves the entry as it was:
+
+- `update`, `update!`, `update_columns`, `touch`, `increment!`, `destroy` and
+  `delete` on an entry.
+- `update_all`, `update_counters`, `delete_all`, `delete_by`, `destroy_all`,
+  `upsert` and `upsert_all` on `AccessTrail::Entry` or any query of it.
+
+The only way the gem removes entries is the prune task.
+
+### Pruning old entries
+
+```sh
+bin/rails access_trail:prune
+```
+
+The task removes every entry recorded longer ago than `AccessTrail.retention`, and
+keeps every newer one. It then writes a `Pruned` entry whose detail says how many it
+removed, such as `Removed 120 entries older than 1 year`. That entry names
+`access_trail:prune` as who acted and as the account. When the `Pruned` entry cannot
+be written, the task removes nothing.
+
+The host schedules the task, for example once a day. The same work is available as
+`AccessTrail.prune`, which returns the `Pruned` entry.
 
 ### Filters
 
@@ -121,7 +169,8 @@ Each entry carries:
 
 The three names come from the host's `name_of` setting. When the person or account
 was deleted, the name is its stored global id, so the entry still reads and can
-still be filtered by it.
+still be filtered by it. On the prune task's `Pruned` entry, both names are
+`access_trail:prune`.
 
 ### Recording an export
 
@@ -200,19 +249,28 @@ person acted as:
 - `Page opened`, for each request the host's controllers answer while the session is
   open, with the record type `Page`, the request path as the label and the request
   method as the detail. The request that starts the session writes none.
-- `Support sign-in ended`.
+- `Support sign-in ended`. When the session ended by itself, its detail says why.
+
+A session ends by itself on the first page the switch answers after either of these,
+and that page is answered as the staff member:
+
+- It has been open longer than `AccessTrail.session_time_limit`. The ended entry's
+  detail is `Timed out`.
+- `starter` no longer allows the staff member. The ended entry's detail is
+  `No longer allowed to start a support session`.
 
 The same calls are available without a controller:
 
 ```ruby
 support_session = AccessTrail.start_support_session(staff: staff, acted_as: user, account: account, reason: "Reproduce a billing error", address: request.remote_ip)
-AccessTrail.end_support_session(support_session, address: request.remote_ip)
+AccessTrail.end_support_session(support_session, address: request.remote_ip, detail: "Ticket closed")
 ```
 
 `AccessTrail.start_support_session` records the session and its started entry, and
 returns the session. It does not keep the session in the Rails session, so the switch
 does not read it. `AccessTrail.end_support_session` records when the session ended and
-writes its ended entry. A session cannot be changed once started, apart from being
+writes its ended entry, with `detail` as the entry's detail when it is given. A
+session cannot be changed once started, apart from being
 ended once, and cannot be removed.
 
 ### The banner
