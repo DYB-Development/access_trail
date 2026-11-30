@@ -19,6 +19,17 @@ class EntryTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::ReadOnlyRecord) { AccessTrail::Entry.where(entry_type: "Viewed").update_all(entry_type: "Changed") }
   end
 
+  test "a refused update_all leaves the entry as it was" do
+    entry = AccessTrail.record(person: Person.new("ana"), account: Account.new("acme"), entry_type: "Viewed")
+
+    begin
+      AccessTrail::Entry.update_all(entry_type: "Changed")
+    rescue ActiveRecord::ReadOnlyRecord
+    end
+
+    assert_equal "Viewed", entry.reload.entry_type
+  end
+
   test "entries cannot be removed with delete_all" do
     AccessTrail.record(person: Person.new("ana"), account: Account.new("acme"), entry_type: "Viewed")
 
