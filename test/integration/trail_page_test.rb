@@ -79,9 +79,21 @@ class TrailPageTest < ActionDispatch::IntegrationTest
     assert_equal [ "Exported" ], values_in("tbody tr td:nth-child(2)")
   end
 
+  test "the person filter offers each person on the trail by name" do
+    AccessTrail.record(person: Person.new("cy"), account: Account.new("acme"), entry_type: "Viewed")
+    AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Viewed")
+    sign_in "ana"
+
+    get "/trail"
+
+    assert_equal [ [ "", "" ], [ "Bo", "gid://dummy/Person/bo" ], [ "Cy", "gid://dummy/Person/cy" ] ], options_of("person")
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
+
+  def options_of(name) = css_select("select[name=#{name}] option").map { |option| [ option.text, option["value"].to_s ] }
 
   def values_in(selector)
     css_select(selector).map { |cell| cell.children.reject { |node| node.name == "span" }.map(&:text).join.strip }
