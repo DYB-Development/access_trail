@@ -1,0 +1,18 @@
+require "test_helper"
+
+class SwitchTest < ActionDispatch::IntegrationTest
+  test "while a support session is open, the host is told the person acted as is signed in" do
+    sign_in "ana"
+    start_support_session
+
+    get "/page"
+
+    assert_equal "bo", css_select("#signed_in").text
+  end
+
+  private
+
+  def sign_in(person) = get("/sign_in", params: { person: person })
+
+  def start_support_session(acted_as: "bo") = post("/support_sign_in", params: { acted_as: acted_as, account: "acme", reason: "Reproduce a billing error" })
+end

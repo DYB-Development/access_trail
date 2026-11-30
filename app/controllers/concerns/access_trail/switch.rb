@@ -1,0 +1,29 @@
+module AccessTrail
+  module Switch
+    extend ActiveSupport::Concern
+
+    SESSION_KEY = :access_trail_support_session_id
+
+    included do
+      helper_method :effective_person, :real_person, :support_session
+    end
+
+    def start_support_session(acted_as:, account:, reason:)
+      AccessTrail.start_support_session(staff: real_person, acted_as: acted_as, account: account, reason: reason, address: request.remote_ip).tap do |started|
+        session[SESSION_KEY] = started.id if started.persisted?
+      end
+    end
+
+    def effective_person
+      support_session ? GlobalID::Locator.locate(support_session.acted_as_gid) : real_person
+    end
+
+    def real_person = send(AccessTrail.person_method)
+
+    def support_session
+      return @support_session if defined?(@support_session)
+
+      @support_session = session[SESSION_KEY] && SupportSession.find_by(id: session[SESSION_KEY], ended_at: nil)
+    end
+  end
+end
