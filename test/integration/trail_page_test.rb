@@ -17,6 +17,12 @@ class TrailPageTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "a visitor who is not signed in is answered not found without the reader setting being asked" do
+    get "/trail"
+
+    assert_response :not_found
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })

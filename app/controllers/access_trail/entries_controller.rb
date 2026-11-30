@@ -8,7 +8,8 @@ module AccessTrail
     private
 
     def refuse_unless_reader
-      head :not_found unless AccessTrail.reader.call(send(AccessTrail.person_method))
+      person = send(AccessTrail.person_method)
+      head :not_found unless person && AccessTrail.reader.call(person)
     end
   end
 end
