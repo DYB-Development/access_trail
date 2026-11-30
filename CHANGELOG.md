@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-30
+
+### Added
+- `AccessTrail.start_support_session` starts a support session naming the staff member, the person acted as, the account and a reason, and writes a `Support sign-in started` entry.
+- `AccessTrail.end_support_session` records when a support session ended and writes a `Support sign-in ended` entry.
+- A support session is refused, with a message, for a staff member the `AccessTrail.starter` setting does not allow, and for a blank reason.
+- `AccessTrail::SupportSession` keeps each session, and cannot be changed once started apart from being ended once, or be removed.
+- The switch keeps an open session's id in the Rails session under `:access_trail_support_session_id` and leaves the host's own sign-in as it was.
+- A host includes `AccessTrail::Switch` in its controller to get `effective_person`, which gives the person acted as while a session is open, `real_person`, which gives the staff member, `support_session`, `start_support_session` and `end_support_session`.
+- While a session is open, each request the host's controllers answer writes a `Page opened` entry naming the staff member as who acted and the person acted as.
+- The `access_trail/banner` partial names the person and the account acted as and carries an End button, which ends the open session.
+- Each support session has a page listing who, as whom, the account, the reason, the start, the end and each page opened.
+- Each entry written during a support session is linked to its session.
+
+### Install
+- Run `bin/rails access_trail:install:migrations` and then `bin/rails db:migrate` to add the new migration, which creates the `access_trail_support_sessions` table and links trail entries to a session.
+- Set `AccessTrail.starter` in an initializer to allow staff members to start support sessions.
+- Include `AccessTrail::Switch` in the host's base controller and render `access_trail/banner` in its layout.
+
 ## [0.2.0] - 2026-11-30
 
 ### Added
