@@ -8,5 +8,5 @@
     <%= ui_form_field(attribute: "to", label: "To", type: :date, value: @filters[:to]) %>
     <%= ui_button(label: "Filter") %>
   <% end %>
-  <%= ui_data_table(items: @rows, columns: [ { who: "Who" }, { entry_type: "Entry type" }, { record: "Record" }, { account: "Account" }, { time: "Time" } ], empty_message: "No entries are recorded.", phone_list: true) %>
+  <%= ui_data_table(items: @rows, columns: [ { who: "Who" }, { entry_type: "Entry type" }, { record: "Record" }, { account: "Account" }, { time: "Time" } ], empty_message: @filters.any? ? "No entries match these filters." : "No entries are recorded.", phone_list: true) %>
 <% end %>

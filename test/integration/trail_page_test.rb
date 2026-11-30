@@ -154,6 +154,15 @@ class TrailPageTest < ActionDispatch::IntegrationTest
     assert_empty css_select("a").select { |link| link.text.strip == "Export" }
   end
 
+  test "filters that match no entry say so" do
+    AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Viewed")
+    sign_in "ana"
+
+    get "/trail", params: { entry_type: "Exported" }
+
+    assert_includes response.body, "No entries match these filters."
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
