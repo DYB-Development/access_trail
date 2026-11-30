@@ -37,6 +37,16 @@ class SwitchTest < ActionDispatch::IntegrationTest
     assert_equal "cy", css_select("#signed_in").text
   end
 
+  test "ending a support session returns the host to reading the staff member as signed in" do
+    sign_in "ana"
+    start_support_session
+
+    delete "/trail/support_session"
+    get "/page"
+
+    assert_equal "ana", css_select("#signed_in").text
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })

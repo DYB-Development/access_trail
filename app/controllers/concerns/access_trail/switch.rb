@@ -14,6 +14,12 @@ module AccessTrail
       end
     end
 
+    def end_support_session
+      AccessTrail.end_support_session(support_session, address: request.remote_ip) if support_session
+      session.delete(SESSION_KEY)
+      remove_instance_variable(:@support_session) if defined?(@support_session)
+    end
+
     def effective_person
       support_session ? GlobalID::Locator.locate(support_session.acted_as_gid) : real_person
     end
