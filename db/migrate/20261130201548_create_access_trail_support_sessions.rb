@@ -8,7 +8,5 @@ class CreateAccessTrailSupportSessions < ActiveRecord::Migration[8.1]
       t.datetime :started_at, null: false
       t.datetime :ended_at
     end
-
-    add_reference :access_trail_entries, :support_session, foreign_key: { to_table: :access_trail_support_sessions }
   end
 end
