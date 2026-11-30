@@ -10,6 +10,15 @@ class BannerTest < ActionDispatch::IntegrationTest
     assert_equal "Signed in as Bo in Acme", css_select("[role=alert]").text.strip
   end
 
+  test "the banner carries an End button that ends the support session" do
+    sign_in "ana"
+    start_support_session
+
+    get "/page"
+
+    assert_equal [ [ "/trail/support_session", "delete", "End" ] ], css_select("form").map { |form| [ form["action"], form.at_css("input[name=_method]")&.[]("value"), form.at_css("button").text.strip ] }
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
