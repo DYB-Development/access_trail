@@ -14,4 +14,10 @@ class RecordTest < ActiveSupport::TestCase
 
     assert_equal [ "Viewed", "Integration call", "c4ll", "Stripe charge", "Opened its bodies", "203.0.113.9", Time.utc(2026, 11, 29, 12) ], AccessTrail::Entry.pick(:entry_type, :record_type, :record_code, :record_label, :detail, :address, :created_at)
   end
+
+  test "an entry names who the person acted as by global id" do
+    AccessTrail.record(person: Person.new("ana"), acted_as: Person.new("bo"), account: Account.new("acme"), entry_type: "Viewed")
+
+    assert_equal "gid://dummy/Person/bo", AccessTrail::Entry.pick(:acted_as_gid)
+  end
 end
