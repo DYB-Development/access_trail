@@ -16,6 +16,7 @@ module AccessTrail
     entries = Entry.order(created_at: :desc, id: :desc)
     entries = entries.where(person_gid: filters[:person]) if filters[:person]
     entries = entries.where(account_gid: filters[:account]) if filters[:account]
+    entries = entries.where(entry_type: filters[:entry_type]) if filters[:entry_type]
     entries
   end
 

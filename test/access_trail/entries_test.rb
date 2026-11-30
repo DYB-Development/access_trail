@@ -22,6 +22,13 @@ class EntriesTest < ActiveSupport::TestCase
     assert_equal [ "In Acme" ], AccessTrail.entries(account: "gid://dummy/Account/acme").map(&:entry_type)
   end
 
+  test "entries can be narrowed to one entry type" do
+    record(entry_type: "Viewed")
+    record(entry_type: "Exported")
+
+    assert_equal [ "Exported" ], AccessTrail.entries(entry_type: "Exported").map(&:entry_type)
+  end
+
   private
 
   def record(person: "bo", account: "acme", entry_type: "Viewed")
