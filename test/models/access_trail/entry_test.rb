@@ -34,18 +34,6 @@ class EntryTest < ActiveSupport::TestCase
   test "an entry whose person was deleted names the person by global id" do
     entry = AccessTrail.record(person: DeletedRecord.new("gone"), account: Account.new("acme"), entry_type: "Viewed")
 
-    assert_equal "gid://dummy/EntryTest::DeletedRecord/gone", entry.person_name
-  end
-
-  class DeletedRecord
-    include GlobalID::Identification
-
-    attr_reader :id
-
-    def self.find(id) = raise(ActiveRecord::RecordNotFound)
-
-    def initialize(id)
-      @id = id
-    end
+    assert_equal "gid://dummy/DeletedRecord/gone", entry.person_name
   end
 end

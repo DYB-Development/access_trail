@@ -57,7 +57,7 @@ class TrailPageTest < ActionDispatch::IntegrationTest
 
     get "/trail"
 
-    assert_equal [ "gid://dummy/TrailPageTest::DeletedRecord/gone" ], values_in("tbody tr td:nth-child(1)")
+    assert_equal [ "gid://dummy/DeletedRecord/gone" ], values_in("tbody tr td:nth-child(1)")
   end
 
   test "an entry whose account was deleted shows the account's global id" do
@@ -66,19 +66,7 @@ class TrailPageTest < ActionDispatch::IntegrationTest
 
     get "/trail"
 
-    assert_equal [ "gid://dummy/TrailPageTest::DeletedRecord/gone" ], values_in("tbody tr td:nth-child(4)")
-  end
-
-  class DeletedRecord
-    include GlobalID::Identification
-
-    attr_reader :id
-
-    def self.find(id) = raise(ActiveRecord::RecordNotFound)
-
-    def initialize(id)
-      @id = id
-    end
+    assert_equal [ "gid://dummy/DeletedRecord/gone" ], values_in("tbody tr td:nth-child(4)")
   end
 
   private
