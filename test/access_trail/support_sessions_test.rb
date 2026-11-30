@@ -19,6 +19,15 @@ class SupportSessionsTest < ActiveSupport::TestCase
     assert_equal [ false, [ "Bo may not start a support session." ] ], [ support_session.persisted?, support_session.errors.full_messages ]
   end
 
+  test "with no starter setting, starting a support session is refused" do
+    starter = AccessTrail.starter
+    AccessTrail.starter = nil
+
+    assert_equal [ "Ana may not start a support session." ], start.errors.full_messages
+  ensure
+    AccessTrail.starter = starter
+  end
+
   private
 
   def start(staff: "ana")
