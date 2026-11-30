@@ -8,6 +8,13 @@ class EntriesTest < ActiveSupport::TestCase
     assert_equal [ "Newer", "Older" ], AccessTrail.entries.map(&:entry_type)
   end
 
+  test "entries can be narrowed to one person by global id" do
+    record(person: "bo", entry_type: "By Bo")
+    record(person: "cy", entry_type: "By Cy")
+
+    assert_equal [ "By Bo" ], AccessTrail.entries(person: "gid://dummy/Person/bo").map(&:entry_type)
+  end
+
   private
 
   def record(person: "bo", account: "acme", entry_type: "Viewed")
