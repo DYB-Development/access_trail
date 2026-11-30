@@ -1,5 +1,11 @@
 module AccessTrail
   class Entry < ActiveRecord::Base
+    module Unchangeable
+      def update_all(...) = raise(ActiveRecord::ReadOnlyRecord, "#{klass} rows cannot be changed")
+    end
+
+    relation_delegate_class(ActiveRecord::Relation).include(Unchangeable)
+
     def self.name_for(gid)
       AccessTrail.name_of.call(GlobalID::Locator.locate(gid))
     rescue ActiveRecord::RecordNotFound
