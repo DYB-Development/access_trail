@@ -1,0 +1,15 @@
+require "test_helper"
+
+class SupportSessionsTest < ActiveSupport::TestCase
+  test "starting a support session records the staff member, the person acted as, the account, the reason and when it started" do
+    travel_to(Time.utc(2026, 11, 30, 9)) { start }
+
+    assert_equal [ "gid://dummy/Person/ana", "gid://dummy/Person/bo", "gid://dummy/Account/acme", "Reproduce a billing error", Time.utc(2026, 11, 30, 9), nil ], AccessTrail::SupportSession.pick(:staff_gid, :acted_as_gid, :account_gid, :reason, :started_at, :ended_at)
+  end
+
+  private
+
+  def start(staff: "ana")
+    AccessTrail.start_support_session(staff: Person.new(staff), acted_as: Person.new("bo"), account: Account.new("acme"), reason: "Reproduce a billing error")
+  end
+end
