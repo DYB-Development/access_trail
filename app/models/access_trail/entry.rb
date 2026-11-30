@@ -10,6 +10,10 @@ module AccessTrail
 
     private
 
-    def name_for(gid) = AccessTrail.name_of.call(GlobalID::Locator.locate(gid))
+    def name_for(gid)
+      AccessTrail.name_of.call(GlobalID::Locator.locate(gid))
+    rescue ActiveRecord::RecordNotFound
+      gid
+    end
   end
 end
