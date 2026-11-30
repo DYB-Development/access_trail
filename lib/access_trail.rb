@@ -4,6 +4,7 @@ require "access_trail/engine"
 module AccessTrail
   class UnsetSettingError < StandardError; end
   class RetentionError < StandardError; end
+  class NotRecordedError < StandardError; end
 
   SETTINGS = %i[base_controller person_method layout reader name_of].freeze
 
@@ -23,6 +24,8 @@ module AccessTrail
 
   def self.record!(**details)
     record(**details)
+  rescue ActiveRecord::ActiveRecordError => error
+    raise NotRecordedError, "The access trail entry could not be written: #{error.message}"
   end
 
   def self.start_support_session(staff:, acted_as:, account:, reason:, address: nil)

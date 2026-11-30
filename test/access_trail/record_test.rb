@@ -26,4 +26,8 @@ class RecordTest < ActiveSupport::TestCase
 
     assert_equal "Stripe charge", AccessTrail::Entry.pick(:record_label)
   end
+
+  test "record! raises an error when the entry could not be written" do
+    assert_raises(AccessTrail::NotRecordedError) { AccessTrail.record!(person: Person.new("ana"), account: Account.new("acme"), entry_type: nil) }
+  end
 end
