@@ -15,6 +15,13 @@ class EntriesTest < ActiveSupport::TestCase
     assert_equal [ "By Bo" ], AccessTrail.entries(person: "gid://dummy/Person/bo").map(&:entry_type)
   end
 
+  test "entries can be narrowed to one account by global id" do
+    record(account: "acme", entry_type: "In Acme")
+    record(account: "globex", entry_type: "In Globex")
+
+    assert_equal [ "In Acme" ], AccessTrail.entries(account: "gid://dummy/Account/acme").map(&:entry_type)
+  end
+
   private
 
   def record(person: "bo", account: "acme", entry_type: "Viewed")
