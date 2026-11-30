@@ -2,6 +2,7 @@
   <%= ui_page_header(title: "Access trail") %>
   <%= ui_form(action: root_path, method: :get) do %>
     <%= ui_form_field(attribute: "person", label: "Person", type: :select, options: @people) %>
+    <%= ui_form_field(attribute: "account", label: "Account", type: :select, options: @accounts) %>
     <%= ui_button(label: "Filter") %>
   <% end %>
   <%= ui_data_table(items: @rows, columns: [ { who: "Who" }, { entry_type: "Entry type" }, { record: "Record" }, { account: "Account" }, { time: "Time" } ], empty_message: "No entries are recorded.", phone_list: true) %>

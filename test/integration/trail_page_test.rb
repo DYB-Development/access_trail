@@ -97,6 +97,16 @@ class TrailPageTest < ActionDispatch::IntegrationTest
     assert_equal [ [ "get", "/trail/" ] ], css_select("form.ks-form").map { |form| [ form["method"], form["action"] ] }
   end
 
+  test "the account filter offers each account on the trail by name" do
+    AccessTrail.record(person: Person.new("bo"), account: Account.new("globex"), entry_type: "Viewed")
+    AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Viewed")
+    sign_in "ana"
+
+    get "/trail"
+
+    assert_equal [ [ "", "" ], [ "Acme", "gid://dummy/Account/acme" ], [ "Globex", "gid://dummy/Account/globex" ] ], options_of("account")
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
