@@ -1,11 +1,11 @@
 <%= ui_page(max_width: :xl) do %>
   <%= ui_page_header(title: "Access trail") %>
   <%= ui_form(action: root_path, method: :get) do %>
-    <%= ui_form_field(attribute: "person", label: "Person", type: :select, options: @people) %>
-    <%= ui_form_field(attribute: "account", label: "Account", type: :select, options: @accounts) %>
-    <%= ui_form_field(attribute: "entry_type", label: "Entry type", type: :select, options: @entry_types) %>
-    <%= ui_form_field(attribute: "from", label: "From", type: :date) %>
-    <%= ui_form_field(attribute: "to", label: "To", type: :date) %>
+    <%= ui_form_field(attribute: "person", label: "Person", type: :select, options: @people, value: @filters[:person]) %>
+    <%= ui_form_field(attribute: "account", label: "Account", type: :select, options: @accounts, value: @filters[:account]) %>
+    <%= ui_form_field(attribute: "entry_type", label: "Entry type", type: :select, options: @entry_types, value: @filters[:entry_type]) %>
+    <%= ui_form_field(attribute: "from", label: "From", type: :date, value: @filters[:from]) %>
+    <%= ui_form_field(attribute: "to", label: "To", type: :date, value: @filters[:to]) %>
     <%= ui_button(label: "Filter") %>
   <% end %>
   <%= ui_data_table(items: @rows, columns: [ { who: "Who" }, { entry_type: "Entry type" }, { record: "Record" }, { account: "Account" }, { time: "Time" } ], empty_message: "No entries are recorded.", phone_list: true) %>

@@ -126,6 +126,15 @@ class TrailPageTest < ActionDispatch::IntegrationTest
     assert_equal [ "from", "to" ], css_select("input[type=date]").map { |input| input["name"] }
   end
 
+  test "the filter form shows the filters the page is narrowed by" do
+    AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Viewed")
+    sign_in "ana"
+
+    get "/trail", params: { person: "gid://dummy/Person/bo", account: "gid://dummy/Account/acme", entry_type: "Viewed", from: "2026-11-01", to: "2026-11-30" }
+
+    assert_equal [ "gid://dummy/Person/bo", "gid://dummy/Account/acme", "Viewed", "2026-11-01", "2026-11-30" ], [ "person", "account", "entry_type" ].map { |name| css_select("select[name=#{name}] option[selected]").first&.[]("value") } + [ "from", "to" ].map { |name| css_select("input[name=#{name}]").first["value"] }
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
