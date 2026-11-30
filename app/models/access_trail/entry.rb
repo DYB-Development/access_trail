@@ -4,6 +4,8 @@ module AccessTrail
 
     def person_name = name_for(person_gid)
 
+    def acted_as_name = name_for(acted_as_gid)
+
     def account_name = name_for(account_gid)
 
     private
