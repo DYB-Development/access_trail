@@ -69,6 +69,16 @@ class TrailPageTest < ActionDispatch::IntegrationTest
     assert_equal [ "gid://dummy/DeletedRecord/gone" ], values_in("tbody tr td:nth-child(4)")
   end
 
+  test "a reader narrows the trail with the filter parameters a host's query takes" do
+    AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Viewed")
+    AccessTrail.record(person: Person.new("bo"), account: Account.new("acme"), entry_type: "Exported")
+    sign_in "ana"
+
+    get "/trail", params: { entry_type: "Exported" }
+
+    assert_equal [ "Exported" ], values_in("tbody tr td:nth-child(2)")
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
