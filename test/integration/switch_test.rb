@@ -19,6 +19,14 @@ class SwitchTest < ActionDispatch::IntegrationTest
     assert_equal "ana", css_select("#really_signed_in").text
   end
 
+  test "starting a support session leaves the host's own sign-in as it was" do
+    sign_in "ana"
+
+    start_support_session
+
+    assert_equal "ana", session[:person]
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
