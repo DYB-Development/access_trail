@@ -6,9 +6,11 @@ module AccessTrail
 
     included do
       helper_method :effective_person, :real_person, :support_session
+      after_action :record_support_page
     end
 
     def start_support_session(acted_as:, account:, reason:)
+      @support_session = nil
       AccessTrail.start_support_session(staff: real_person, acted_as: acted_as, account: account, reason: reason, address: request.remote_ip).tap do |started|
         session[SESSION_KEY] = started.id if started.persisted?
       end
@@ -25,6 +27,10 @@ module AccessTrail
     end
 
     def real_person = send(AccessTrail.person_method)
+
+    def record_support_page
+      AccessTrail.record_in(support_session, entry_type: "Page opened", record_type: "Page", record_label: request.path, detail: request.request_method, address: request.remote_ip) if support_session
+    end
 
     def support_session
       return @support_session if defined?(@support_session)

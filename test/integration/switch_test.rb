@@ -47,6 +47,15 @@ class SwitchTest < ActionDispatch::IntegrationTest
     assert_equal "ana", css_select("#signed_in").text
   end
 
+  test "while a support session is open, each page opened writes an entry naming the staff member as who acted and the person acted as" do
+    sign_in "ana"
+    start_support_session
+
+    get "/page"
+
+    assert_equal [ "gid://dummy/Person/ana", "gid://dummy/Person/bo", "gid://dummy/Account/acme", AccessTrail::SupportSession.last.id, "Page", "/page", "GET" ], AccessTrail::Entry.where(entry_type: "Page opened").pick(:person_gid, :acted_as_gid, :account_gid, :support_session_id, :record_type, :record_label, :detail)
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
