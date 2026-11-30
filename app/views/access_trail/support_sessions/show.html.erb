@@ -1,0 +1,14 @@
+<%= ui_page(max_width: :xl) do %>
+  <%= ui_page_header(title: "Support session") %>
+  <%= ui_value_list(rows: [
+    { label: "Who", value: @support_session.staff_name },
+    { label: "As whom", value: @support_session.acted_as_name },
+    { label: "Account", value: @support_session.account_name },
+    { label: "Reason", value: @support_session.reason },
+    { label: "Started", value: l(@support_session.started_at, format: :long) },
+    { label: "Ended", value: @support_session.ended_at && l(@support_session.ended_at, format: :long), fallback: "Open" }
+  ]) %>
+  <%= ui_section(title: "Pages opened") do %>
+    <%= ui_data_table(items: @pages, columns: [ { page: "Page" }, { request_method: "Method" }, { time: "Time" } ], empty_message: "No pages were opened.", phone_list: true) %>
+  <% end %>
+<% end %>

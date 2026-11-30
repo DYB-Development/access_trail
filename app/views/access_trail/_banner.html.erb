@@ -1,0 +1,4 @@
+<% if support_session %>
+  <%= ui_alert(type: :warning, message: "Signed in as #{support_session.acted_as_name} in #{support_session.account_name}") %>
+  <%= ui_button(label: "End", href: access_trail.end_support_session_path, method: :delete) %>
+<% end %>

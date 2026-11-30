@@ -1,4 +1,4 @@
-scope: access trail — an append-only record of who accessed which record in a host Rails app, each entry naming the person, who they acted as, the account, the entry type, the record's type, public code and label, a short detail, the network address and the time, with people and accounts stored by global id, recorded by the host at the moments it chooses, and a mounted trail page drawn with keystone_ui that lists every entry newest first, narrows it by person, account, entry type and a date range, reads as a list on a phone screen, shows an Export link to the host's export address carrying its filters, is shown only to a person the host's reader setting allows and answers not found to everyone else, and a boot check that refuses to start the app while a host setting is unset, and a query that hands the host the same filtered entries the page shows, with each entry's names, and a call that records an export with the filters it used
+scope: access trail — an append-only record of who accessed which record in a host Rails app, each entry naming the person, who they acted as, the account, the entry type, the record's type, public code and label, a short detail, the network address and the time, with people and accounts stored by global id, recorded by the host at the moments it chooses, and a mounted trail page drawn with keystone_ui that lists every entry newest first, narrows it by person, account, entry type and a date range, reads as a list on a phone screen, shows an Export link to the host's export address carrying its filters, is shown only to a person the host's reader setting allows and answers not found to everyone else, and a boot check that refuses to start the app while a host setting is unset, and a query that hands the host the same filtered entries the page shows, with each entry's names, and a call that records an export with the filters it used, and support sessions in which a staff member the host's starter setting allows acts as another person in an account while their own sign-in stays in place, through a switch module the host includes that tells the host who is signed in and who really is signed in, records the start, the end and each page opened, with a banner partial carrying an End button and a page for each session listing who, as whom, the account, the reason, the start, the end and each page opened
 
 install:
   - gem "access_trail"
@@ -10,6 +10,9 @@ install:
   - AccessTrail.reader=
   - AccessTrail.name_of=
   - AccessTrail.export_address=
+  - AccessTrail.starter=
+  - include AccessTrail::Switch
+  - render "access_trail/banner"
   - AccessTrail::UnsetSettingError
 
 develop:
@@ -18,6 +21,14 @@ develop:
   - AccessTrail.filters
   - AccessTrail.record_export
   - AccessTrail::Entry
+  - AccessTrail.start_support_session
+  - AccessTrail.end_support_session
+  - AccessTrail::SupportSession
+  - effective_person
+  - real_person
+  - support_session
+  - start_support_session
+  - end_support_session
 
 sources:
   - lib/access_trail.rb
@@ -25,7 +36,13 @@ sources:
   - config/routes.rb
   - db/migrate/20261130022543_create_access_trail_entries.rb
   - db/migrate/20261130190029_add_acted_as_gid_to_access_trail_entries.rb
+  - db/migrate/20261130201548_create_access_trail_support_sessions.rb
   - app/models/access_trail/entry.rb
+  - app/models/access_trail/support_session.rb
+  - app/controllers/concerns/access_trail/switch.rb
+  - app/controllers/access_trail/support_sessions_controller.rb
+  - app/views/access_trail/_banner.html.erb
+  - app/views/access_trail/support_sessions/show.html.erb
   - app/controllers/access_trail/application_controller.rb
   - app/controllers/access_trail/entries_controller.rb
   - app/views/access_trail/entries/index.html.erb

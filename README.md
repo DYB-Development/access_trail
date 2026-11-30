@@ -6,9 +6,14 @@ the type of entry, the record touched and when. The host decides which moments a
 recorded and who may read the trail. The trail page can be narrowed by filters, and the
 host can ask the gem for the same filtered entries to build its own export.
 
+The gem also runs support sessions, in which a staff member acts as another person in
+an account and then returns to their own sign-in. The start, the end and every page
+opened during a session are recorded.
+
 ## Usage
 
-Copy and run the migration that creates the `access_trail_entries` table:
+Copy and run the migrations that create the `access_trail_entries` and
+`access_trail_support_sessions` tables:
 
 ```sh
 bin/rails access_trail:install:migrations
@@ -128,6 +133,103 @@ AccessTrail.record_export(person: current_user, account: current_account, filter
 with the filters it used in the detail, such as `Filters: entry_type Viewed, from
 2026-11-01`, or `No filters`. `address` may be left out.
 
+### Support sessions
+
+A support session lets a staff member act as another person in an account. The staff
+member's own sign-in stays in place, and the gem never signs anyone in or out through
+the host's sign-in. While the session is open, the host asks the gem who is signed in
+and is told the person acted as.
+
+Set who may start a support session in the initializer:
+
+```ruby
+AccessTrail.starter = ->(person) { person.staff? }
+```
+
+- `starter` is called with the staff member's own signed-in person and returns
+  whether that person may start a support session. While it is unset, every start is
+  refused.
+
+Include the switch in the host's base controller:
+
+```ruby
+class ApplicationController < ActionController::Base
+  include AccessTrail::Switch
+end
+```
+
+`AccessTrail::Switch` gives the controller and its views these methods:
+
+- `effective_person` — the person acted as while a support session is open, and
+  otherwise the person `person_method` returns. Ask this wherever the host asks who
+  is signed in.
+- `real_person` — always the person `person_method` returns, the staff member during
+  a support session.
+- `support_session` — the open `AccessTrail::SupportSession`, or `nil`. A session is
+  read only while the staff member who started it is the one signed in.
+- `start_support_session(acted_as:, account:, reason:)` — starts a session for
+  `real_person` and returns it.
+- `end_support_session` — ends the open session, if there is one.
+
+The open session's id is kept in the Rails session under
+`:access_trail_support_session_id`. Nothing else in the Rails session is changed.
+
+Starting a session from a host action:
+
+```ruby
+def create
+  support_session = start_support_session(acted_as: User.find(params[:user_id]), account: Account.find(params[:account_id]), reason: params[:reason])
+
+  if support_session.persisted?
+    redirect_to root_path
+  else
+    redirect_back_or_to root_path, alert: support_session.errors.full_messages.to_sentence
+  end
+end
+```
+
+A start is refused when `starter` does not allow the staff member, with the message
+`<name> may not start a support session.`, and when the reason is blank, with the
+message `Reason can't be blank`. A refused start returns an unsaved session carrying
+the message in `errors` and opens nothing.
+
+Each session writes these entries, all naming the staff member as who acted and the
+person acted as:
+
+- `Support sign-in started`, with the reason as its detail.
+- `Page opened`, for each request the host's controllers answer while the session is
+  open, with the record type `Page`, the request path as the label and the request
+  method as the detail. The request that starts the session writes none.
+- `Support sign-in ended`.
+
+The same calls are available without a controller:
+
+```ruby
+support_session = AccessTrail.start_support_session(staff: staff, acted_as: user, account: account, reason: "Reproduce a billing error", address: request.remote_ip)
+AccessTrail.end_support_session(support_session, address: request.remote_ip)
+```
+
+`AccessTrail.start_support_session` records the session and its started entry, and
+returns the session. It does not keep the session in the Rails session, so the switch
+does not read it. `AccessTrail.end_support_session` records when the session ended and
+writes its ended entry. A session cannot be changed once started, apart from being
+ended once, and cannot be removed.
+
+### The banner
+
+Render the banner in the host's layout:
+
+```erb
+<%= render "access_trail/banner" %>
+```
+
+While a support session is open, it says `Signed in as <person> in <account>` and
+carries an End button. With no session open it renders nothing. The layout's
+controller must include `AccessTrail::Switch`.
+
+The End button sends `DELETE` to the engine's `support_session` address, which ends the
+open session and redirects to `/`.
+
 ### The trail page
 
 Mount the engine:
@@ -148,6 +250,14 @@ with keystone_ui, so the host must run keystone_ui.
 
 A person the `reader` setting does not allow, and a visitor who is not signed in, is
 answered not found.
+
+### A support session's page
+
+Each support session has a page at `support_sessions/<id>` under the mount path,
+showing who started it, as whom, the account, the reason, when it started and when it
+ended, or `Open` while it is open. Below them it lists each page opened during the
+session, oldest first, with its path, its request method and the time. It is shown to
+the same people as the trail page and answers not found to everyone else.
 
 ## Installation
 
