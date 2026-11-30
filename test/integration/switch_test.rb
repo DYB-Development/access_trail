@@ -84,6 +84,19 @@ class SwitchTest < ActionDispatch::IntegrationTest
     assert_equal "Timed out", AccessTrail::Entry.where(entry_type: "Support sign-in ended").pick(:detail)
   end
 
+  test "a support session ends on its next page when the staff member may no longer start one" do
+    sign_in "ana"
+    start_support_session
+    starter = AccessTrail.starter
+    AccessTrail.starter = ->(_person) { false }
+
+    get "/page"
+
+    assert_equal "ana", css_select("#signed_in").text
+  ensure
+    AccessTrail.starter = starter
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
