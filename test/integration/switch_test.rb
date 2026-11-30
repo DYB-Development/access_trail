@@ -10,6 +10,15 @@ class SwitchTest < ActionDispatch::IntegrationTest
     assert_equal "bo", css_select("#signed_in").text
   end
 
+  test "while a support session is open, the host is told the staff member is the one really signed in" do
+    sign_in "ana"
+    start_support_session
+
+    get "/page"
+
+    assert_equal "ana", css_select("#really_signed_in").text
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
