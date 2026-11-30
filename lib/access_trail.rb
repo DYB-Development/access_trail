@@ -6,13 +6,16 @@ module AccessTrail
 
   SETTINGS = %i[base_controller person_method layout reader name_of].freeze
 
+  FILTERS = %i[person account entry_type from to].freeze
+
   mattr_accessor(*SETTINGS)
 
   def self.record(person:, account:, entry_type:, record_type: nil, record_code: nil, record_label: nil, detail: nil, address: nil)
     Entry.create!(person_gid: person.to_global_id.to_s, account_gid: account.to_global_id.to_s, entry_type: entry_type, record_type: record_type, record_code: record_code, record_label: record_label, detail: detail, address: address)
   end
 
-  def self.entries(filters = {})
+  def self.entries(given = {})
+    filters = FILTERS.index_with { |filter| given[filter].presence }
     entries = Entry.order(created_at: :desc, id: :desc)
     entries = entries.where(person_gid: filters[:person]) if filters[:person]
     entries = entries.where(account_gid: filters[:account]) if filters[:account]

@@ -50,6 +50,12 @@ class EntriesTest < ActiveSupport::TestCase
     assert_equal [ "Exported" ], AccessTrail.entries(ActionController::Parameters.new("entry_type" => "Exported", "controller" => "exports")).map(&:entry_type)
   end
 
+  test "a filter left blank narrows nothing" do
+    record(entry_type: "Viewed")
+
+    assert_equal [ "Viewed" ], AccessTrail.entries(person: "", account: "", entry_type: "", from: "", to: "").map(&:entry_type)
+  end
+
   private
 
   def record(person: "bo", account: "acme", entry_type: "Viewed")
