@@ -43,6 +43,13 @@ class EntriesTest < ActiveSupport::TestCase
     assert_equal [ "On the day" ], AccessTrail.entries(to: "2026-11-29").map(&:entry_type)
   end
 
+  test "entries can be narrowed by a request's parameters" do
+    record(entry_type: "Viewed")
+    record(entry_type: "Exported")
+
+    assert_equal [ "Exported" ], AccessTrail.entries(ActionController::Parameters.new("entry_type" => "Exported", "controller" => "exports")).map(&:entry_type)
+  end
+
   private
 
   def record(person: "bo", account: "acme", entry_type: "Viewed")
