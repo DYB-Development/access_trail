@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_022543) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_190029) do
   create_table "access_trail_entries", force: :cascade do |t|
     t.string "person_gid", null: false
     t.string "account_gid", null: false
@@ -21,6 +21,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_022543) do
     t.string "detail"
     t.string "address"
     t.datetime "created_at", null: false
+    t.string "acted_as_gid"
     t.index ["created_at"], name: "index_access_trail_entries_on_created_at"
   end
 end
