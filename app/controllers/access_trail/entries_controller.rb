@@ -4,6 +4,7 @@ module AccessTrail
 
     def index
       @filters = AccessTrail.filters(params)
+      @export_url = [ AccessTrail.export_address, @filters.to_query.presence ].compact.join("?")
       names = Hash.new { |known, gid| known[gid] = Entry.name_for(gid) }
       @people = Entry.distinct.pluck(:person_gid).map { |gid| [ names[gid], gid ] }.sort
       @accounts = Entry.distinct.pluck(:account_gid).map { |gid| [ names[gid], gid ] }.sort

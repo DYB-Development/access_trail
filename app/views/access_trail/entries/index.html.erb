@@ -1,5 +1,5 @@
 <%= ui_page(max_width: :xl) do %>
-  <%= ui_page_header(title: "Access trail") %>
+  <%= ui_page_header(title: "Access trail", action_url: @export_url, action_label: "Export") %>
   <%= ui_form(action: root_path, method: :get) do %>
     <%= ui_form_field(attribute: "person", label: "Person", type: :select, options: @people, value: @filters[:person]) %>
     <%= ui_form_field(attribute: "account", label: "Account", type: :select, options: @accounts, value: @filters[:account]) %>

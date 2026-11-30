@@ -135,6 +135,17 @@ class TrailPageTest < ActionDispatch::IntegrationTest
     assert_equal [ "gid://dummy/Person/bo", "gid://dummy/Account/acme", "Viewed", "2026-11-01", "2026-11-30" ], [ "person", "account", "entry_type" ].map { |name| css_select("select[name=#{name}] option[selected]").first&.[]("value") } + [ "from", "to" ].map { |name| css_select("input[name=#{name}]").first["value"] }
   end
 
+  test "with an export address set, the Export link carries the page's filters to that address" do
+    AccessTrail.export_address = "/csv/exports/access_trail"
+    sign_in "ana"
+
+    get "/trail", params: { entry_type: "Viewed", from: "2026-11-01" }
+
+    assert_equal [ "/csv/exports/access_trail?entry_type=Viewed&from=2026-11-01" ], css_select("a").select { |link| link.text.strip == "Export" }.map { |link| link["href"] }
+  ensure
+    AccessTrail.export_address = nil
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
