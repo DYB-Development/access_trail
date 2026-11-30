@@ -6,4 +6,10 @@ class RecordExportTest < ActiveSupport::TestCase
 
     assert_equal [ "Exported", "gid://dummy/Person/ana" ], AccessTrail::Entry.pick(:entry_type, :person_gid)
   end
+
+  test "an export's entry names the filters it used in its detail" do
+    AccessTrail.record_export(person: Person.new("ana"), account: Account.new("acme"), filters: ActionController::Parameters.new("entry_type" => "Viewed", "from" => "2026-11-01", "to" => ""))
+
+    assert_equal "Filters: entry_type Viewed, from 2026-11-01", AccessTrail::Entry.pick(:detail)
+  end
 end

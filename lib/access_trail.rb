@@ -16,7 +16,8 @@ module AccessTrail
   end
 
   def self.record_export(person:, account:, filters:)
-    record(person: person, account: account, entry_type: "Exported")
+    used = filters(filters).map { |filter, value| "#{filter} #{value}" }
+    record(person: person, account: account, entry_type: "Exported", detail: "Filters: #{used.join(", ")}")
   end
 
   def self.filters(given)
