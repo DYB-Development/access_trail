@@ -20,4 +20,10 @@ class RecordTest < ActiveSupport::TestCase
 
     assert_equal "gid://dummy/Person/bo", AccessTrail::Entry.pick(:acted_as_gid)
   end
+
+  test "record! writes an entry" do
+    AccessTrail.record!(person: Person.new("ana"), account: Account.new("acme"), entry_type: "Viewed", record_label: "Stripe charge")
+
+    assert_equal "Stripe charge", AccessTrail::Entry.pick(:record_label)
+  end
 end

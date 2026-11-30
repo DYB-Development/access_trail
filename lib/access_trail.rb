@@ -21,6 +21,10 @@ module AccessTrail
     Entry.create!(person_gid: person.to_global_id.to_s, acted_as_gid: acted_as&.to_global_id&.to_s, account_gid: account.to_global_id.to_s, entry_type: entry_type, record_type: record_type, record_code: record_code, record_label: record_label, detail: detail, address: address)
   end
 
+  def self.record!(**details)
+    record(**details)
+  end
+
   def self.start_support_session(staff:, acted_as:, account:, reason:, address: nil)
     support_session = SupportSession.new(staff_gid: staff.to_global_id.to_s, acted_as_gid: acted_as.to_global_id.to_s, account_gid: account.to_global_id.to_s, reason: reason, started_at: Time.current)
     return support_session.tap { support_session.errors.add(:base, "#{name_of.call(staff)} may not start a support session.") } unless starter&.call(staff)
