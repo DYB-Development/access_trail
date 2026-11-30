@@ -56,6 +56,12 @@ class EntriesTest < ActiveSupport::TestCase
     assert_equal [ "Viewed" ], AccessTrail.entries(person: "", account: "", entry_type: "", from: "", to: "").map(&:entry_type)
   end
 
+  test "a date that cannot be read narrows nothing" do
+    record(entry_type: "Viewed")
+
+    assert_equal [ "Viewed" ], AccessTrail.entries(from: "last week", to: "2026-13-45").map(&:entry_type)
+  end
+
   private
 
   def record(person: "bo", account: "acme", entry_type: "Viewed")

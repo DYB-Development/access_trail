@@ -20,10 +20,18 @@ module AccessTrail
     entries = entries.where(person_gid: filters[:person]) if filters[:person]
     entries = entries.where(account_gid: filters[:account]) if filters[:account]
     entries = entries.where(entry_type: filters[:entry_type]) if filters[:entry_type]
-    entries = entries.where(created_at: Date.iso8601(filters[:from]).beginning_of_day..) if filters[:from]
-    entries = entries.where(created_at: ..Date.iso8601(filters[:to]).end_of_day) if filters[:to]
+    from, to = day(filters[:from]), day(filters[:to])
+    entries = entries.where(created_at: from.beginning_of_day..) if from
+    entries = entries.where(created_at: ..to.end_of_day) if to
     entries
   end
+
+  def self.day(value)
+    Date.iso8601(value) if value
+  rescue Date::Error
+    nil
+  end
+  private_class_method :day
 
   def self.check!
     unset = SETTINGS.reject { |setting| public_send(setting) }
