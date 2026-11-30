@@ -23,7 +23,7 @@ module AccessTrail
     def support_session
       return @support_session if defined?(@support_session)
 
-      @support_session = session[SESSION_KEY] && SupportSession.find_by(id: session[SESSION_KEY], ended_at: nil)
+      @support_session = session[SESSION_KEY] && real_person && SupportSession.find_by(id: session[SESSION_KEY], staff_gid: real_person.to_global_id.to_s, ended_at: nil)
     end
   end
 end

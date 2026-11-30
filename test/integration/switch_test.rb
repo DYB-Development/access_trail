@@ -27,6 +27,16 @@ class SwitchTest < ActionDispatch::IntegrationTest
     assert_equal "ana", session[:person]
   end
 
+  test "a support session is read only while the staff member who started it is the one signed in" do
+    sign_in "ana"
+    start_support_session
+    sign_in "cy"
+
+    get "/page"
+
+    assert_equal "cy", css_select("#signed_in").text
+  end
+
   private
 
   def sign_in(person) = get("/sign_in", params: { person: person })
